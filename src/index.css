@@ -162,6 +162,23 @@ body,
   color: #94a3b8;
 }
 
+.app-dedication-stack {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.app-dedication-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-version {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+
 .active-filters-stack {
   display: flex;
   flex-direction: column;

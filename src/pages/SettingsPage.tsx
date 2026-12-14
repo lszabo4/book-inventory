@@ -509,8 +509,11 @@ export function SettingsPage({
           </button>
         </section>
 
-        <footer className="app-dedication">
+        <footer className="app-dedication app-dedication-stack">
           <span>JT &amp; SzL</span>
+          <span className="app-version">
+            v{__APP_VERSION__} · {__BUILD_DATE__}
+          </span>
         </footer>
       </div>
     </div>
