@@ -234,7 +234,7 @@ export function BulkImportPage({ onBack, onLibraryChanged }: BulkImportPageProps
           <h2>1. ISBN-ek begyűjtése</h2>
           <p className="muted">
             Folyamatos gyorsszkennerrel végighúzhatod a kamerát a polcon, vagy beilleszthetsz egy
-            ISBN listát. A lista automatikusan elmentődik, így bármikor folytatható.
+            ISBN listát. A lista automatikusan mentésre kerül, így bármikor folytatható.
           </p>
 
           <button
@@ -273,7 +273,7 @@ export function BulkImportPage({ onBack, onLibraryChanged }: BulkImportPageProps
 
         <section className="card form-section">
           <div className="label-with-counter">
-            <h2>2. Begyűjtött lista ({queue.length} db)</h2>
+            <h2>2. Begyűjtött ISBN lista ({queue.length} db)</h2>
             {queue.length > 0 && !processing && (
               <button
                 type="button"
@@ -309,9 +309,9 @@ export function BulkImportPage({ onBack, onLibraryChanged }: BulkImportPageProps
         </section>
 
         <section className="card form-section">
-          <h2>3A. Exportálás a gépoldali scripthez (magyar könyvekhez ajánlott)</h2>
+          <h2>3A. Exportálás (magyar könyvekhez ajánlott)</h2>
           <p className="muted">
-            Töltsd le az ISBN listát, majd a gépeden futtasd a kíméletes gazdagító scriptet (Google
+            Töltsd le az ISBN listát, majd a gépeden futtasd a megfelelő scriptet (Google
             Books + Open Library + Moly.hu), amely elkészíti az importálható CSV fájlt:
           </p>
           <code className="code-snippet">
