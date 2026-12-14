@@ -61,3 +61,10 @@ A kamera (`getUserMedia`) és a PWA telepítés HTTPS kapcsolatot igényel. A re
 2. Koppints a jobb felső menüre (`⋮`) → **Alkalmazás telepítése** / **Hozzáadás a kezdőképernyőhöz**.
 3. Az első megnyitás után az alkalmazás teljes felülete és adatbázisa **offline is elindul**; internet kizárólag új könyvek online ISBN lekérdezéséhez szükséges.
 4. Minden adat kizárólag a telefonodon tárolódik – időnként érdemes az **Adatkezelés** fülön **CSV biztonsági mentést** letölteni.
+
+## Telepítés iOS (iPhone / iPad) készülékre
+
+1. Nyisd meg az alkalmazás HTTPS címét **Safariban**.
+2. Koppints alul a **Megosztás** ikonra (`□↑`) → **Főképernyőhöz adás** (*Add to Home Screen*) → **Hozzáadás**.
+3. A főképernyőre kitett ikonból teljes képernyős, offline-képes alkalmazásként indul (a kamera alapú vonalkódolvasó automatikusan a beépített ZXing motort használja).
+4. **Fontos:** iOS-en a Safari böngészőfül és a főképernyőre kitett app külön helyi tárhelyet használ, ezért érdemes közvetlenül a főképernyőre kitett alkalmazásban rögzíteni a könyveket (és időnként az **Adatkezelés** fülön **CSV biztonsági mentést** letölteni).
