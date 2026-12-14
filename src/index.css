@@ -336,6 +336,12 @@ body,
   border-color: var(--primary);
 }
 
+.search-input::placeholder,
+.text-input::placeholder {
+  color: #94a3b8;
+  opacity: 0.8;
+}
+
 .textarea {
   min-height: 84px;
   resize: vertical;
