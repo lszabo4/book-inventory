@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 
 interface BookCoverThumbProps {
   coverUrl?: string;
+  title?: string;
+  onPreview?: (coverUrl: string) => void;
 }
 
-export function BookCoverThumb({ coverUrl }: BookCoverThumbProps) {
+export function BookCoverThumb({ coverUrl, title, onPreview }: BookCoverThumbProps) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -12,7 +14,7 @@ export function BookCoverThumb({ coverUrl }: BookCoverThumbProps) {
   }, [coverUrl]);
 
   if (coverUrl && !failed) {
-    return (
+    const img = (
       <img
         src={coverUrl}
         alt=""
@@ -21,6 +23,24 @@ export function BookCoverThumb({ coverUrl }: BookCoverThumbProps) {
         onError={() => setFailed(true)}
       />
     );
+
+    if (onPreview) {
+      return (
+        <button
+          type="button"
+          className="book-card-thumb-btn"
+          aria-label={`${title ? `${title} – ` : ''}borítókép nagyítása`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onPreview(coverUrl);
+          }}
+        >
+          {img}
+        </button>
+      );
+    }
+
+    return img;
   }
 
   return (

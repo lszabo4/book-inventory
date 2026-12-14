@@ -432,6 +432,73 @@ body,
   border: 1px solid var(--border);
   flex: 0 0 auto;
   background: #f1f5f9;
+  display: block;
+}
+
+.book-card-thumb-btn {
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  flex: 0 0 auto;
+  cursor: zoom-in;
+  display: block;
+}
+
+.cover-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.cover-lightbox-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: min(90vw, 440px);
+}
+
+.cover-lightbox-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cover-lightbox-img {
+  max-width: 100%;
+  max-height: 74dvh;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  background: #ffffff;
+  cursor: zoom-out;
+}
+
+.cover-lightbox-caption {
+  color: #f8fafc;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.35;
 }
 
 .book-card-thumb-placeholder {

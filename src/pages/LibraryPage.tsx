@@ -56,6 +56,18 @@ export function LibraryPage({
   const [stats, setStats] = useState<LibraryStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [previewCover, setPreviewCover] = useState<{ url: string; title: string } | null>(null);
+
+  useEffect(() => {
+    if (!previewCover) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPreviewCover(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [previewCover]);
 
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -367,7 +379,11 @@ export function LibraryPage({
                       }}
                     >
                       <div className="book-card-row">
-                        <BookCoverThumb coverUrl={book.coverUrl} />
+                        <BookCoverThumb
+                          coverUrl={book.coverUrl}
+                          title={book.title}
+                          onPreview={(url) => setPreviewCover({ url, title: book.title })}
+                        />
                         <div className="book-card-content">
                           <div className="book-card-top">
                             <h3
@@ -482,6 +498,34 @@ export function LibraryPage({
       {toastMessage && (
         <div className="toast-banner" role="status" aria-live="polite">
           {toastMessage}
+        </div>
+      )}
+
+      {previewCover && (
+        <div
+          className="cover-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${previewCover.title} borítókép`}
+          onClick={() => setPreviewCover(null)}
+        >
+          <div className="cover-lightbox-content" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="cover-lightbox-close"
+              aria-label="Borítókép bezárása"
+              onClick={() => setPreviewCover(null)}
+            >
+              ×
+            </button>
+            <img
+              src={previewCover.url}
+              alt={previewCover.title}
+              className="cover-lightbox-img"
+              onClick={() => setPreviewCover(null)}
+            />
+            <div className="cover-lightbox-caption">{previewCover.title}</div>
+          </div>
         </div>
       )}
 
