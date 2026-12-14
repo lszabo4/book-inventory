@@ -7,7 +7,7 @@ import { isValidIsbn, normalizeIsbn } from '../utils/normalize';
 import { ALL_STATUSES, STATUS_LABELS } from '../utils/status';
 
 const BULK_QUEUE_STORAGE_KEY = 'book-inventory:bulk-isbns';
-const REQUEST_DELAY_MS = 1100;
+const REQUEST_DELAY_MS = 1500;
 
 interface BulkImportPageProps {
   onBack: () => void;
@@ -328,10 +328,10 @@ export function BulkImportPage({ onBack, onLibraryChanged }: BulkImportPageProps
         </section>
 
         <section className="card form-section">
-          <h2>3B. Helyben betöltés a telefonon (Google Books / Open Library)</h2>
+          <h2>3B. Helyben betöltés a telefonon (Google Books / Open Library / Moly.hu)</h2>
           <p className="muted">
-            Kíméletes, ~1 mp/könyv ütemben lekéri az adatokat. A megtalált könyvek mentődnek, a
-            nem találtak a listában maradnak (ezeket utána letöltheted a 3A lépéssel).
+            Kíméletes, ~1,5 mp/könyv ütemben lekéri az adatokat (a magyar Moly.hu-val együtt). A
+            megtalált könyvek mentődnek, a nem találtak a listában maradnak.
           </p>
 
           <div className="field-group">

@@ -8,6 +8,13 @@ function mockJsonResponse(body: unknown, ok = true): Response {
   } as Response;
 }
 
+function mockTextResponse(body: string, ok = true): Response {
+  return {
+    ok,
+    text: async () => body,
+  } as Response;
+}
+
 describe('lookupBookByIsbn', () => {
   it('visszaadja a Google Books találatot, ha elérhető', async () => {
     const fetchFn = vi.fn().mockResolvedValueOnce(
@@ -74,11 +81,46 @@ describe('lookupBookByIsbn', () => {
     expect(fetchFn).toHaveBeenCalledTimes(2);
   });
 
+  it('Moly.hu-ra vált, ha sem a Google Books, sem az Open Library nem találja a könyvet', async () => {
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValueOnce(mockJsonResponse({ items: [] }))
+      .mockResolvedValueOnce(mockJsonResponse({}))
+      .mockResolvedValueOnce(
+        mockTextResponse('<a href="/konyvek/richard-carman-robert-smith-the-cure">Találat</a>'),
+      )
+      .mockResolvedValueOnce(
+        mockTextResponse(
+          '<meta content="Robert Smith &amp; The Cure · Richard Carman · Könyv" property="og:title" />' +
+            '<meta content="https://assets.moly.hu/covers/1.jpg" property="og:image" />' +
+            '<meta content="https://moly.hu/konyvek/richard-carman-robert-smith-the-cure" property="og:url" />' +
+            '<div><a href="/kiadok/silenos">Silenos</a>, Budapest, 2010</div><strong>ISBN</strong>: 9789638852465',
+        ),
+      );
+
+    const result = await lookupBookByIsbn('9789638852465', { fetchFn });
+    expect(result).toEqual({
+      status: 'found',
+      data: {
+        isbn: '9789638852465',
+        title: 'Robert Smith & The Cure',
+        authors: ['Richard Carman'],
+        publisher: 'Silenos',
+        publishedYear: 2010,
+        infoUrl: 'https://moly.hu/konyvek/richard-carman-robert-smith-the-cure',
+        coverUrl: 'https://assets.moly.hu/covers/1.jpg',
+        source: 'moly',
+      },
+    });
+    expect(fetchFn).toHaveBeenCalledTimes(4);
+  });
+
   it('not_found választ ad, ha egyik API-ban sincs találat', async () => {
     const fetchFn = vi
       .fn()
       .mockResolvedValueOnce(mockJsonResponse({}))
-      .mockResolvedValueOnce(mockJsonResponse({}));
+      .mockResolvedValueOnce(mockJsonResponse({}))
+      .mockResolvedValueOnce(mockTextResponse('<html><body>Nincs találat</body></html>'));
 
     const result = await lookupBookByIsbn('9789630000000', { fetchFn });
     expect(result).toEqual({ status: 'not_found', isbn: '9789630000000' });

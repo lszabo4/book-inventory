@@ -5,7 +5,7 @@ import {
   normalizeIsbn,
 } from '../utils/normalize';
 
-export type IsbnLookupSource = 'google-books' | 'open-library';
+export type IsbnLookupSource = 'google-books' | 'open-library' | 'moly';
 
 export interface IsbnLookupBookData {
   isbn: string;
@@ -183,6 +183,119 @@ async function queryOpenLibrary(
   };
 }
 
+async function fetchTextWithTimeout(
+  url: string,
+  fetchFn: typeof fetch,
+  timeoutMs: number,
+): Promise<{ ok: true; text: string } | { ok: false }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    // Simple CORS kérés egyedi fejlécek nélkül (nincs preflight)
+    const response = await fetchFn(url, { signal: controller.signal });
+    if (!response.ok) {
+      return { ok: false };
+    }
+    const text = await response.text();
+    return { ok: true, text };
+  } catch {
+    return { ok: false };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function decodeHtmlEntities(str: string): string {
+  if (!str) return '';
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function getMetaContent(html: string, propName: string): string {
+  const re1 = new RegExp(
+    `<meta[^>]+(?:property|name)="${propName}"[^>]+content="([^"]+)"`,
+    'i',
+  );
+  const re2 = new RegExp(
+    `<meta[^>]+content="([^"]+)"[^>]+(?:property|name)="${propName}"`,
+    'i',
+  );
+  const raw = re1.exec(html)?.[1] ?? re2.exec(html)?.[1] ?? '';
+  return decodeHtmlEntities(raw);
+}
+
+async function queryMoly(
+  isbn: string,
+  fetchFn: typeof fetch,
+  timeoutMs: number,
+): Promise<ProviderResult> {
+  const searchUrl = `https://moly.hu/kereses?utf8=%E2%9C%93&query=${encodeURIComponent(isbn)}`;
+  const searchRes = await fetchTextWithTimeout(searchUrl, fetchFn, timeoutMs);
+  if (!searchRes.ok) return { outcome: 'failed' };
+
+  const linkMatch = searchRes.text.match(/href="(\/konyvek\/[^"#?]+)"/);
+  if (!linkMatch?.[1]) return { outcome: 'not_found' };
+
+  const bookUrl = `https://moly.hu${linkMatch[1]}`;
+  const pageRes = await fetchTextWithTimeout(bookUrl, fetchFn, timeoutMs);
+  if (!pageRes.ok) return { outcome: 'failed' };
+
+  const html = pageRes.text;
+  const ogTitle = getMetaContent(html, 'og:title');
+  if (!ogTitle) return { outcome: 'not_found' };
+
+  const parts = ogTitle
+    .split(' · ')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const title = parts[0] ?? '';
+  if (!title) return { outcome: 'not_found' };
+
+  const rawAuthors = parts.length >= 2 && parts[1] !== 'Könyv' ? parts[1] : '';
+  const authors = rawAuthors
+    ? cleanAuthorNames(rawAuthors.split(/\s*[–—]\s*|\s*,\s*/))
+    : [];
+
+  const coverUrl = sanitizeApiUrl(getMetaContent(html, 'og:image'));
+  const infoUrl = sanitizeApiUrl(getMetaContent(html, 'og:url') || bookUrl);
+
+  let publisher: string | undefined;
+  let publishedYear: number | undefined;
+  const isbnIdx = html.indexOf(isbn);
+  if (isbnIdx !== -1) {
+    const snippet = html.slice(Math.max(0, isbnIdx - 450), isbnIdx + 120);
+    const pubMatch = snippet.match(/href="\/kiadok\/[^"]+"[^>]*>([^<]+)<\/a>([^<]*)/i);
+    if (pubMatch) {
+      publisher = decodeHtmlEntities(pubMatch[1]) || undefined;
+      publishedYear = extractYearFromDateString(pubMatch[2]);
+    }
+  }
+
+  return {
+    outcome: 'found',
+    data: {
+      isbn,
+      title,
+      authors,
+      ...(publisher ? { publisher } : {}),
+      ...(publishedYear !== undefined ? { publishedYear } : {}),
+      ...(infoUrl ? { infoUrl } : {}),
+      ...(coverUrl ? { coverUrl } : {}),
+      source: 'moly',
+    },
+  };
+}
+
 export async function lookupBookByIsbn(
   rawIsbn: string,
   options: IsbnLookupOptions = {},
@@ -213,7 +326,16 @@ export async function lookupBookByIsbn(
     return { status: 'found', data: openLibraryResult.data };
   }
 
-  if (googleResult.outcome === 'failed' && openLibraryResult.outcome === 'failed') {
+  const molyResult = await queryMoly(isbn, fetchFn, timeoutMs);
+  if (molyResult.outcome === 'found') {
+    return { status: 'found', data: molyResult.data };
+  }
+
+  if (
+    googleResult.outcome === 'failed' &&
+    openLibraryResult.outcome === 'failed' &&
+    molyResult.outcome === 'failed'
+  ) {
     return {
       status: 'error',
       isbn,

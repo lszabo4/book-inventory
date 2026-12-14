@@ -169,7 +169,7 @@ export function BookFormPage({
 
     setLookupState({
       loading: true,
-      message: 'Könyvadatok lekérdezése (Google Books / Open Library)...',
+      message: 'Könyvadatok lekérdezése (Google Books / Open Library / Moly.hu)...',
       tone: 'info',
     });
 
@@ -195,7 +195,11 @@ export function BookFormPage({
         setCoverPreviewFailed(false);
       }
       const sourceLabel =
-        result.data.source === 'google-books' ? 'Google Books' : 'Open Library';
+        result.data.source === 'google-books'
+          ? 'Google Books'
+          : result.data.source === 'open-library'
+            ? 'Open Library'
+            : 'Moly.hu';
       setLookupState({
         loading: false,
         message: `Adatok betöltve (${sourceLabel}).`,
