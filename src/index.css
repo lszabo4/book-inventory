@@ -350,13 +350,15 @@ body,
 }
 
 .special-motif-img {
-  width: min(52vw, 220px);
+  width: min(54vw, 230px);
   height: auto;
-  max-height: 300px;
+  max-height: 310px;
   object-fit: contain;
-  filter: grayscale(100%) contrast(1.08);
-  -webkit-mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 66%, transparent 100%);
-  mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 66%, transparent 100%);
+}
+
+.special-theme-pride-prejudice .special-motif-img {
+  width: min(49vw, 207px);
+  max-height: 279px;
 }
 
 .special-motif-tr {

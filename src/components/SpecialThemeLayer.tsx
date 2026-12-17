@@ -103,7 +103,7 @@ function TheCureMotif({ variant }: { variant: number }) {
   if (variant === 1) {
     return (
       <img
-        src="./themes/tc-guitarist.jpg"
+        src="./themes/tc-guitarist.png"
         alt=""
         className="special-motif special-motif-img special-motif-br"
       />
@@ -193,7 +193,7 @@ function PridePrejudiceMotif({ variant }: { variant: number }) {
   if (variant === 0) {
     return (
       <img
-        src="./themes/pp-couple-1.jpg"
+        src="./themes/pp-couple-1.png"
         alt=""
         className="special-motif special-motif-img special-motif-br"
       />
@@ -300,7 +300,7 @@ function PridePrejudiceMotif({ variant }: { variant: number }) {
   // 4: Elizabeth & Mr. Darcy (saját rajz 2)
   return (
     <img
-      src="./themes/pp-couple-2.jpg"
+      src="./themes/pp-couple-2.png"
       alt=""
       className="special-motif special-motif-img special-motif-bl"
     />
