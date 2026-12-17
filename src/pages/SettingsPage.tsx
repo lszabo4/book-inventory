@@ -37,6 +37,7 @@ interface SettingsPageProps {
   onBirthdayChange: (birthday: string) => void;
   defaultSort: BookSortOption;
   onDefaultSortChange: (sort: BookSortOption) => void;
+  onThemeChange: (theme: ThemeSettings) => void;
   onOpenBulkImport: () => void;
   onOpenReset: () => void;
   onLibraryChanged: () => void;
@@ -50,6 +51,7 @@ export function SettingsPage({
   onBirthdayChange,
   defaultSort,
   onDefaultSortChange,
+  onThemeChange,
   onOpenBulkImport,
   onOpenReset,
   onLibraryChanged,
@@ -150,17 +152,20 @@ export function SettingsPage({
     const saved = setThemeSettings(next);
     setTheme(saved);
     applyThemeColors(saved);
+    onThemeChange(saved);
   }
 
   function handleResetTheme() {
     const defaults = resetThemeSettings();
     setTheme(defaults);
     applyThemeColors(defaults);
+    onThemeChange(defaults);
   }
 
   const isDefaultTheme =
     theme.primaryColor === DEFAULT_THEME.primaryColor &&
-    theme.accentColor === DEFAULT_THEME.accentColor;
+    theme.accentColor === DEFAULT_THEME.accentColor &&
+    !theme.specialTheme;
   const contrastLabel =
     getContrastTextColor(theme.primaryColor) === '#ffffff' ? 'Fehér' : 'Sötét';
 
@@ -250,7 +255,10 @@ export function SettingsPage({
                   className="color-swatch-input"
                   value={theme.primaryColor}
                   onChange={(e) =>
-                    updateTheme({ ...theme, primaryColor: e.target.value })
+                    updateTheme({
+                      primaryColor: e.target.value,
+                      accentColor: theme.accentColor,
+                    })
                   }
                 />
                 <span>
@@ -267,7 +275,10 @@ export function SettingsPage({
                   className="color-swatch-input"
                   value={theme.accentColor}
                   onChange={(e) =>
-                    updateTheme({ ...theme, accentColor: e.target.value })
+                    updateTheme({
+                      primaryColor: theme.primaryColor,
+                      accentColor: e.target.value,
+                    })
                   }
                 />
                 <span>
@@ -278,22 +289,28 @@ export function SettingsPage({
             </div>
 
             <div className="preset-row" aria-label="Előre beállított színpaletták">
-              {THEME_PRESETS.map((preset) => (
-                <button
-                  key={preset.name}
-                  type="button"
-                  className="preset-chip"
-                  onClick={() => updateTheme(preset.theme)}
-                >
-                  <span
-                    className="preset-dot"
-                    style={{
-                      background: `linear-gradient(135deg, ${preset.theme.primaryColor} 60%, ${preset.theme.accentColor} 60%)`,
-                    }}
-                  />
-                  {preset.name}
-                </button>
-              ))}
+              {THEME_PRESETS.map((preset) => {
+                const isActive =
+                  preset.theme.primaryColor === theme.primaryColor &&
+                  preset.theme.accentColor === theme.accentColor &&
+                  preset.theme.specialTheme === theme.specialTheme;
+                return (
+                  <button
+                    key={preset.name}
+                    type="button"
+                    className={`preset-chip ${isActive ? 'preset-chip-active' : ''}`}
+                    onClick={() => updateTheme(preset.theme)}
+                  >
+                    <span
+                      className="preset-dot"
+                      style={{
+                        background: `linear-gradient(135deg, ${preset.theme.primaryColor} 60%, ${preset.theme.accentColor} 60%)`,
+                      }}
+                    />
+                    {preset.name}
+                  </button>
+                );
+              })}
             </div>
 
             <LibraryBanner title={titleDraft.trim() || 'Előnézet – Könyvtáram'} />

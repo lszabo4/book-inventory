@@ -49,6 +49,8 @@ body,
 }
 
 .app-shell {
+  position: relative;
+  z-index: 1;
   max-width: 680px;
   margin: 0 auto;
   padding: 0 12px 24px;
@@ -296,6 +298,79 @@ body,
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.82rem;
   overflow-x: auto;
+}
+
+/* Különleges témák: TC (The Cure) és P&P (Pride and Prejudice) */
+:root[data-special-theme='the-cure'] {
+  --bg: #ebedf0;
+  --surface: rgba(255, 255, 255, 0.94);
+  --border: #d4d4d8;
+}
+
+:root[data-special-theme='pride-prejudice'] {
+  --bg: #f5efe4;
+  --surface: rgba(253, 250, 243, 0.94);
+  --text: #27221d;
+  --muted: #5c5346;
+  --border: #e3d6c1;
+}
+
+:root[data-special-theme='pride-prejudice'] .library-banner-title,
+:root[data-special-theme='pride-prejudice'] .book-title,
+:root[data-special-theme='pride-prejudice'] .page-header h1,
+:root[data-special-theme='pride-prejudice'] .subpage-header h1 {
+  font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+}
+
+.special-theme-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.special-theme-the-cure {
+  color: #18181b;
+}
+
+.special-theme-pride-prejudice {
+  color: #3f5a46;
+}
+
+.special-motif {
+  position: absolute;
+  opacity: 0.11;
+  user-select: none;
+}
+
+.special-motif-tr {
+  top: 0;
+  right: 0;
+}
+
+.special-motif-br {
+  right: -12px;
+  bottom: calc(56px + env(safe-area-inset-bottom));
+}
+
+.special-motif-bl {
+  left: -10px;
+  bottom: calc(54px + env(safe-area-inset-bottom));
+}
+
+.special-theme-whisper {
+  font-size: 0.72rem;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  opacity: 0.78;
+  text-align: center;
+  padding: 0 12px;
+}
+
+:root[data-special-theme='pride-prejudice'] .special-theme-whisper {
+  font-family: Georgia, 'Palatino Linotype', serif;
 }
 
 .label-with-counter {
@@ -1366,6 +1441,12 @@ body,
   font-size: 0.82rem;
   font-family: inherit;
   cursor: pointer;
+}
+
+.preset-chip-active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+  font-weight: 600;
 }
 
 .preset-dot {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookCoverThumb } from '../components/BookCoverThumb';
 import { LibraryBanner } from '../components/LibraryBanner';
 import { SeasonalIcon } from '../components/SeasonalIcon';
+import { getSpecialThemeWhisper } from '../components/SpecialThemeLayer';
 import { bookRepository } from '../db/repository';
 import type {
   AuthorRecord,
@@ -12,6 +13,7 @@ import type {
 } from '../types/book';
 import { copyToClipboard } from '../utils/clipboard';
 import { getSeasonalEvent } from '../utils/seasonal';
+import type { SpecialThemeId } from '../utils/theme';
 import {
   ALL_STATUSES,
   BOOK_SORT_LABELS,
@@ -27,6 +29,8 @@ interface LibraryPageProps {
   libraryTitle: string;
   birthday: string;
   defaultSort: BookSortOption;
+  specialTheme?: SpecialThemeId;
+  themeVariant: number;
   onAddBook: (prefillIsbn?: string) => void;
   onEditBook: (bookId: string) => void;
   onOpenScanner?: () => void;
@@ -37,6 +41,8 @@ export function LibraryPage({
   libraryTitle,
   birthday,
   defaultSort,
+  specialTheme,
+  themeVariant,
   onAddBook,
   onEditBook,
   onOpenScanner,
@@ -490,9 +496,16 @@ export function LibraryPage({
         )}
       </section>
 
-      <footer className="app-dedication" aria-label="JT és SzL">
-        <span>JT &amp; SzL</span>
-        {!libraryTitle && seasonalEvent && <SeasonalIcon event={seasonalEvent} />}
+      <footer className="app-dedication app-dedication-stack" aria-label="JT és SzL">
+        {specialTheme && (
+          <span className="special-theme-whisper">
+            {getSpecialThemeWhisper(specialTheme, themeVariant)}
+          </span>
+        )}
+        <div className="app-dedication-row">
+          <span>JT &amp; SzL</span>
+          {!libraryTitle && seasonalEvent && <SeasonalIcon event={seasonalEvent} />}
+        </div>
       </footer>
 
       {toastMessage && (

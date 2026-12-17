@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react';
 import { BarcodeScanner } from './components/BarcodeScanner';
-import { getBirthday, getDefaultSortOption, getLibraryTitle } from './db/settings';
+import {
+  pickRandomVariantIndex,
+  SpecialThemeLayer,
+} from './components/SpecialThemeLayer';
+import {
+  getBirthday,
+  getDefaultSortOption,
+  getLibraryTitle,
+  getThemeSettings,
+} from './db/settings';
 import { requestPersistentStorage } from './db/storage';
 import { BookFormPage } from './pages/BookFormPage';
 import { BulkImportPage } from './pages/BulkImportPage';
@@ -8,6 +17,7 @@ import { LibraryPage } from './pages/LibraryPage';
 import { ResetPage } from './pages/ResetPage';
 import { SettingsPage } from './pages/SettingsPage';
 import type { BookSortOption } from './types/book';
+import type { ThemeSettings } from './utils/theme';
 
 type ViewState =
   | { name: 'library' }
@@ -30,6 +40,19 @@ export function App() {
   const [defaultSort, setDefaultSortState] = useState<BookSortOption>(() =>
     getDefaultSortOption(),
   );
+  const [themeSettings, setThemeSettingsState] = useState<ThemeSettings>(() =>
+    getThemeSettings(),
+  );
+  const [themeVariant, setThemeVariant] = useState<number>(() =>
+    pickRandomVariantIndex(),
+  );
+
+  function handleThemeChanged(nextTheme: ThemeSettings) {
+    setThemeSettingsState(nextTheme);
+    if (nextTheme.specialTheme) {
+      setThemeVariant((prev) => pickRandomVariantIndex(prev));
+    }
+  }
 
   useEffect(() => {
     void requestPersistentStorage();
@@ -43,12 +66,18 @@ export function App() {
 
   return (
     <div className={`app-container ${showBottomNav ? 'with-bottom-nav' : ''}`}>
+      <SpecialThemeLayer
+        specialTheme={themeSettings.specialTheme}
+        variantIndex={themeVariant}
+      />
       <main className="app-shell">
         {view.name === 'library' && (
           <LibraryPage
             libraryTitle={libraryTitle}
             birthday={birthday}
             defaultSort={defaultSort}
+            specialTheme={themeSettings.specialTheme}
+            themeVariant={themeVariant}
             refreshToken={refreshToken}
             onAddBook={(prefillIsbn) =>
               setView({ name: 'book-form', initialIsbn: prefillIsbn })
@@ -85,6 +114,7 @@ export function App() {
             onBirthdayChange={setBirthdayState}
             defaultSort={defaultSort}
             onDefaultSortChange={setDefaultSortState}
+            onThemeChange={handleThemeChanged}
             refreshToken={refreshToken}
             onOpenBulkImport={() => setView({ name: 'bulk' })}
             onOpenReset={() => setView({ name: 'reset' })}

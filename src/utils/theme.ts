@@ -1,6 +1,9 @@
+export type SpecialThemeId = 'the-cure' | 'pride-prejudice';
+
 export interface ThemeSettings {
   primaryColor: string;
   accentColor: string;
+  specialTheme?: SpecialThemeId;
 }
 
 export const DEFAULT_THEME: ThemeSettings = {
@@ -13,8 +16,23 @@ export const THEME_PRESETS: Array<{ name: string; theme: ThemeSettings }> = [
   { name: 'Erdőzöld', theme: { primaryColor: '#14532d', accentColor: '#4ade80' } },
   { name: 'Bordó', theme: { primaryColor: '#7f1d1d', accentColor: '#fbbf24' } },
   { name: 'Borostyán', theme: { primaryColor: '#f59e0b', accentColor: '#1e3a5f' } },
-  { name: 'Padlizsán', theme: { primaryColor: '#4c1d95', accentColor: '#f472b6' } },
+  {
+    name: 'TC',
+    theme: { primaryColor: '#18181b', accentColor: '#e11d48', specialTheme: 'the-cure' },
+  },
+  {
+    name: 'P&P',
+    theme: {
+      primaryColor: '#3f5a46',
+      accentColor: '#c49a6c',
+      specialTheme: 'pride-prejudice',
+    },
+  },
 ];
+
+export function isValidSpecialTheme(value: unknown): value is SpecialThemeId {
+  return value === 'the-cure' || value === 'pride-prejudice';
+}
 
 export function isValidHexColor(value: string): boolean {
   return /^#[0-9a-fA-F]{6}$/.test(value.trim());
@@ -104,6 +122,12 @@ export function applyThemeColors(theme: ThemeSettings): void {
   root.style.setProperty('--banner-bg-end', bannerEnd);
   root.style.setProperty('--banner-text', bannerText);
   root.style.setProperty('--accent', accent);
+
+  if (theme.specialTheme && isValidSpecialTheme(theme.specialTheme)) {
+    root.dataset.specialTheme = theme.specialTheme;
+  } else {
+    delete root.dataset.specialTheme;
+  }
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {

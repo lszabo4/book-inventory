@@ -3,6 +3,7 @@ import { isValidMonthDay } from '../utils/seasonal';
 import { BOOK_SORT_OPTIONS } from '../utils/status';
 import {
   DEFAULT_THEME,
+  isValidSpecialTheme,
   normalizeHexColor,
   type ThemeSettings,
 } from '../utils/theme';
@@ -56,6 +57,9 @@ export function getThemeSettings(): ThemeSettings {
         parsed.accentColor ?? '',
         DEFAULT_THEME.accentColor,
       ),
+      ...(isValidSpecialTheme(parsed.specialTheme)
+        ? { specialTheme: parsed.specialTheme }
+        : {}),
     };
   } catch {
     return { ...DEFAULT_THEME };
@@ -66,6 +70,9 @@ export function setThemeSettings(theme: ThemeSettings): ThemeSettings {
   const normalized: ThemeSettings = {
     primaryColor: normalizeHexColor(theme.primaryColor, DEFAULT_THEME.primaryColor),
     accentColor: normalizeHexColor(theme.accentColor, DEFAULT_THEME.accentColor),
+    ...(isValidSpecialTheme(theme.specialTheme)
+      ? { specialTheme: theme.specialTheme }
+      : {}),
   };
   if (typeof window !== 'undefined') {
     try {
