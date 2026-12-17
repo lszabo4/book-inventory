@@ -325,7 +325,7 @@ body,
 .special-theme-layer {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: 12;
   pointer-events: none;
   overflow: hidden;
 }
@@ -340,7 +340,8 @@ body,
 
 .special-motif {
   position: absolute;
-  opacity: 0.11;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
   user-select: none;
 }
 
@@ -350,13 +351,13 @@ body,
 }
 
 .special-motif-br {
-  right: -12px;
-  bottom: calc(56px + env(safe-area-inset-bottom));
+  right: -8px;
+  bottom: calc(130px + env(safe-area-inset-bottom));
 }
 
 .special-motif-bl {
-  left: -10px;
-  bottom: calc(54px + env(safe-area-inset-bottom));
+  left: -8px;
+  bottom: calc(64px + env(safe-area-inset-bottom));
 }
 
 .special-theme-whisper {
