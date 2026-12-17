@@ -1,7 +1,5 @@
 import type { SpecialThemeId } from '../utils/theme';
 
-export const SPECIAL_THEME_VARIANT_COUNT = 4;
-
 const THE_CURE_WHISPERS = [
   'Crawley · 1978',
   'A Forest · 1980',
@@ -15,10 +13,21 @@ const PRIDE_PREJUDICE_WHISPERS = [
   '„Pemberley · 1813”',
   '„Vanity and pride are different things.”',
   '„You have bewitched me, body and soul.”',
+  '„Longbourn · Hertfordshire”',
 ];
 
-export function pickRandomVariantIndex(exclude?: number): number {
-  const candidates = Array.from({ length: SPECIAL_THEME_VARIANT_COUNT }, (_, i) => i).filter(
+export const SPECIAL_THEME_VARIANT_COUNT = 5;
+
+export function getVariantCountForTheme(specialTheme?: SpecialThemeId): number {
+  return specialTheme === 'pride-prejudice' ? 5 : 4;
+}
+
+export function pickRandomVariantIndex(
+  exclude?: number,
+  specialTheme?: SpecialThemeId,
+): number {
+  const count = getVariantCountForTheme(specialTheme);
+  const candidates = Array.from({ length: count }, (_, i) => i).filter(
     (i) => i !== exclude,
   );
   return candidates[Math.floor(Math.random() * candidates.length)] ?? 0;
@@ -40,7 +49,8 @@ interface SpecialThemeLayerProps {
 
 export function SpecialThemeLayer({ specialTheme, variantIndex }: SpecialThemeLayerProps) {
   if (!specialTheme) return null;
-  const idx = Math.abs(variantIndex) % SPECIAL_THEME_VARIANT_COUNT;
+  const count = getVariantCountForTheme(specialTheme);
+  const idx = Math.abs(variantIndex) % count;
 
   return (
     <div className={`special-theme-layer special-theme-${specialTheme}`} aria-hidden="true">
@@ -89,31 +99,30 @@ function TheCureMotif({ variant }: { variant: number }) {
     );
   }
 
-  // 1: Kócos poszt-punk sziluett + félhold (Robert Smith ihletésű absztrakt sziluett)
+  // 1: Hátulról álló, kócos hajú gitáros sziluett balra nyúló gitárnyakkal
   if (variant === 1) {
     return (
       <svg
         className="special-motif special-motif-br"
-        viewBox="0 0 220 220"
-        width="220"
-        height="220"
+        viewBox="0 0 220 260"
+        width="210"
+        height="250"
         fill="currentColor"
       >
-        {/* Félhold */}
+        {/* Balra nyúló gitárnyak + hangolófej */}
         <path
-          d="M168 32a24 24 0 1 0 22 33 19 19 0 1 1-22-33z"
-          opacity="0.5"
+          d="M118 118 L34 80 L30 74 C22 72 18 78 24 84 L32 88 L114 128 Z"
+          opacity="0.82"
         />
-        {/* Kócos haj + váll sziluett */}
+        {/* Hangolókulcsok */}
+        <circle cx="28" cy="72" r="1.8" opacity="0.85" />
+        <circle cx="33" cy="74" r="1.8" opacity="0.85" />
+        <circle cx="38" cy="76" r="1.8" opacity="0.85" />
+        <circle cx="43" cy="78" r="1.8" opacity="0.85" />
+        {/* Kócos haj + hátulról álló alak sziluett */}
         <path
-          d="M118 220 C118 182 134 166 154 162 C145 154 140 142 141 128 C132 130 124 123 128 114 C118 114 114 103 123 96 C115 88 122 76 134 78 C135 66 149 62 156 71 C164 60 179 65 180 77 C192 73 200 85 192 95 C202 101 198 115 187 117 C194 126 186 137 177 135 C177 146 172 156 165 162 C188 166 204 184 206 220 Z"
-          opacity="0.55"
-        />
-        {/* Apró vörös rúzs-akcentus */}
-        <path
-          d="M153 136 Q159 140 165 136 Q159 138 153 136 Z"
-          fill="var(--accent)"
-          opacity="0.85"
+          d="M126 32 L133 18 L139 30 L150 16 L151 31 L165 21 L161 36 L176 33 L167 46 L181 51 L168 58 L176 68 L161 67 C160 72 156 76 152 78 C164 84 170 96 170 116 L167 160 L158 162 L156 218 L160 248 L142 248 L138 206 L133 176 L126 210 L122 248 L104 248 L108 198 L108 160 L100 158 L102 126 C102 104 108 86 122 80 C118 76 116 70 118 64 L106 60 L117 52 L106 42 L119 41 L115 28 Z"
+          opacity="0.78"
         />
       </svg>
     );
@@ -163,82 +172,74 @@ function TheCureMotif({ variant }: { variant: number }) {
     );
   }
 
-  // 3: Bakelit lemez + csillagok
+  // 3: Éjszakai félhold + denevérek + vörös csillag
   return (
     <svg
-      className="special-motif special-motif-br"
+      className="special-motif special-motif-tr"
       viewBox="0 0 220 220"
-      width="220"
-      height="220"
-      fill="none"
+      width="210"
+      height="210"
+      fill="currentColor"
     >
-      <g transform="translate(150,150)">
-        <circle r="76" fill="currentColor" opacity="0.34" />
-        <circle r="64" stroke="currentColor" strokeWidth="1.2" opacity="0.55" />
-        <circle r="52" stroke="currentColor" strokeWidth="1.2" opacity="0.5" />
-        <circle r="40" stroke="currentColor" strokeWidth="1.2" opacity="0.45" />
-        <circle r="24" fill="var(--accent)" opacity="0.6" />
-        <circle r="5" fill="#ffffff" opacity="0.9" />
-      </g>
+      {/* Félhold */}
       <path
-        d="M52 46l2.5 7.5 7.5 2.5-7.5 2.5L52 66l-2.5-7.5L42 56l7.5-2.5z"
+        d="M148 34a36 36 0 1 0 34 49 28 28 0 1 1-34-49z"
+        opacity="0.65"
+      />
+      {/* Denevér 1 */}
+      <path
+        d="M72 88 C62 78 48 80 42 90 C50 88 56 91 58 96 C64 92 68 94 72 98 C76 94 80 92 86 96 C88 91 94 88 102 90 C96 80 82 78 72 88 Z"
+        opacity="0.75"
+      />
+      {/* Denevér 2 */}
+      <path
+        d="M136 132 C129 125 118 126 113 134 C119 132 124 135 126 138 C130 135 133 137 136 140 C139 137 142 135 146 138 C148 135 153 132 159 134 C154 126 143 125 136 132 Z"
+        opacity="0.65"
+      />
+      {/* Vörös csillag */}
+      <path
+        d="M104 42l2.4 7.2 7.2 2.4-7.2 2.4-2.4 7.2-2.4-7.2-7.2-2.4 7.2-2.4z"
         fill="var(--accent)"
-        opacity="0.7"
+        opacity="0.85"
       />
     </svg>
   );
 }
 
 function PridePrejudiceMotif({ variant }: { variant: number }) {
-  // 0: Elizabeth & Mr. Darcy Regency ovális sziluett-kamea
+  // 0: Regency táncoló pár sziluett (Büszkeség és balítélet bál hangulat)
   if (variant === 0) {
     return (
       <svg
         className="special-motif special-motif-br"
         viewBox="0 0 240 240"
-        width="240"
-        height="240"
-        fill="none"
+        width="230"
+        height="230"
+        fill="currentColor"
       >
-        {/* Finom ovális kamea keret */}
-        <ellipse
-          cx="128"
-          cy="128"
-          rx="86"
-          ry="98"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          opacity="0.5"
+        {/* Női alak (empire ruha + konty) */}
+        <path
+          d="M92 64a11 11 0 1 1 0.1 0z M78 60a6 6 0 1 1 0.1 0z"
+          opacity="0.8"
         />
-        <ellipse
-          cx="128"
-          cy="128"
-          rx="80"
-          ry="92"
+        <path
+          d="M90 78 C98 78 106 86 114 96 L128 92 L130 98 L112 106 C106 114 106 124 114 148 C122 174 130 200 134 218 L60 218 C64 194 72 162 78 132 C80 118 78 104 82 90 C84 82 86 78 90 78 Z"
+          opacity="0.78"
+        />
+        {/* Férfi alak (frakk + meghajló tartás) */}
+        <path d="M150 58a11 11 0 1 1 0.1 0z" opacity="0.8" />
+        <path
+          d="M148 72 C160 72 168 82 168 98 L168 136 L176 168 L166 168 L158 140 L152 218 L138 218 L142 156 L134 218 L122 218 L132 134 L126 100 L114 96 L116 90 L132 90 C136 80 140 72 148 72 Z"
+          opacity="0.78"
+        />
+        {/* Finom díszítő ív alul */}
+        <path
+          d="M52 224 Q120 232 188 224"
+          fill="none"
           stroke="var(--accent)"
-          strokeWidth="1"
-          strokeDasharray="3 4"
-          opacity="0.65"
-        />
-        {/* Bal oldali profil: Elizabeth (Regency konty) */}
-        <path
-          d="M72 194 C74 170 84 160 94 155 C95 148 93 142 90 137 C95 135 98 131 98 126 C103 124 104 119 100 116 C105 112 104 105 98 103 C97 92 88 86 78 88 C72 82 62 86 64 95 C56 102 58 118 66 126 C64 136 70 146 78 152 C68 160 60 174 58 194 Z"
-          fill="currentColor"
-          opacity="0.55"
-        />
-        {/* Jobb oldali profil: Mr. Darcy (magas Regency gallér / nyakkendő) */}
-        <path
-          d="M196 194 C194 168 184 156 172 152 C170 144 171 138 174 134 C168 133 165 129 166 124 C161 122 160 117 164 113 C159 109 160 102 167 99 C168 88 178 81 189 85 C198 89 202 102 198 114 C196 124 192 132 186 138 C186 145 188 150 192 154 C202 162 208 176 210 194 Z"
-          fill="currentColor"
-          opacity="0.55"
-        />
-        {/* Finom alsó dísz */}
-        <path
-          d="M108 206 Q128 214 148 206"
-          stroke="var(--accent)"
-          strokeWidth="1.4"
+          strokeWidth="2"
           strokeLinecap="round"
-          opacity="0.7"
+          opacity="0.85"
         />
       </svg>
     );
@@ -255,21 +256,18 @@ function PridePrejudiceMotif({ variant }: { variant: number }) {
         fill="none"
         stroke="currentColor"
       >
-        {/* Boríték */}
-        <g transform="translate(54,48) rotate(-8)" opacity="0.65">
-          <rect x="0" y="0" width="124" height="82" rx="4" strokeWidth="1.5" />
-          <path d="M2 2 L62 46 L122 2" strokeWidth="1.4" />
-          {/* Viaszpecsét */}
-          <circle cx="62" cy="46" r="11" fill="var(--accent)" stroke="none" opacity="0.75" />
+        <g transform="translate(52,46) rotate(-8)" opacity="0.85">
+          <rect x="0" y="0" width="124" height="82" rx="4" strokeWidth="2.2" />
+          <path d="M2 2 L62 46 L122 2" strokeWidth="2" />
+          <circle cx="62" cy="46" r="12" fill="var(--accent)" stroke="none" opacity="0.9" />
         </g>
-        {/* Lúdtoll */}
-        <g transform="translate(36,112) rotate(-28)" opacity="0.6">
+        <g transform="translate(36,112) rotate(-28)" opacity="0.82">
           <path
             d="M0 44 C26 16 66 2 108 4 C90 22 60 36 24 40 Z"
             fill="currentColor"
-            opacity="0.35"
+            opacity="0.5"
           />
-          <path d="M-8 50 Q42 22 106 4" strokeWidth="1.4" strokeLinecap="round" />
+          <path d="M-8 50 Q42 22 106 4" strokeWidth="2.2" strokeLinecap="round" />
         </g>
       </svg>
     );
@@ -288,61 +286,88 @@ function PridePrejudiceMotif({ variant }: { variant: number }) {
       >
         <path
           d="M20 210 C42 162 76 132 132 114 C160 105 182 88 196 64"
-          strokeWidth="1.6"
+          strokeWidth="2.4"
           strokeLinecap="round"
-          opacity="0.55"
+          opacity="0.8"
         />
-        {/* Levelek */}
         <path
           d="M54 166 C34 156 26 140 34 128 C48 134 58 148 54 166 Z"
           fill="currentColor"
-          opacity="0.35"
+          opacity="0.55"
         />
         <path
           d="M98 132 C108 110 124 102 136 108 C128 124 114 134 98 132 Z"
           fill="currentColor"
-          opacity="0.35"
+          opacity="0.55"
         />
         <path
           d="M148 106 C158 122 174 128 186 120 C178 106 164 100 148 106 Z"
           fill="currentColor"
-          opacity="0.35"
+          opacity="0.55"
         />
-        {/* Stilízált angol rózsa */}
-        <g transform="translate(132,76)" stroke="var(--accent)" strokeWidth="1.5" opacity="0.8">
-          <circle r="18" fill="var(--accent)" opacity="0.22" stroke="none" />
+        <g transform="translate(132,76)" stroke="var(--accent)" strokeWidth="2.2" opacity="0.95">
+          <circle r="19" fill="var(--accent)" opacity="0.32" stroke="none" />
           <path d="M0 -4 C6 -10 14 -4 10 4 C6 12 -8 12 -12 2 C-16 -8 -4 -18 8 -14" />
-          <circle r="4" fill="var(--accent)" opacity="0.5" stroke="none" />
+          <circle r="4.5" fill="var(--accent)" opacity="0.7" stroke="none" />
         </g>
       </svg>
     );
   }
 
   // 3: Porcelán teáscsésze & nyitott regény
+  if (variant === 3) {
+    return (
+      <svg
+        className="special-motif special-motif-br"
+        viewBox="0 0 220 220"
+        width="220"
+        height="220"
+        fill="none"
+        stroke="currentColor"
+      >
+        <g strokeWidth="1.8" strokeLinecap="round" opacity="0.7">
+          <path d="M126 74 Q120 62 128 50" />
+          <path d="M144 70 Q138 56 146 44" />
+        </g>
+        <g transform="translate(96,86)" strokeWidth="2.2" opacity="0.82">
+          <path d="M8 8 H68 C66 36 54 50 38 50 C22 50 10 36 8 8 Z" />
+          <path d="M68 14 C82 14 82 36 62 36" />
+          <ellipse cx="38" cy="54" rx="42" ry="6" />
+        </g>
+        <g transform="translate(36,154)" strokeWidth="2.1" opacity="0.8">
+          <path d="M6 12 Q40 2 74 14 Q108 2 142 12 V42 Q108 32 74 44 Q40 32 6 42 Z" />
+          <line x1="74" y1="14" x2="74" y2="44" />
+        </g>
+      </svg>
+    );
+  }
+
+  // 4: Pemberley vidéki kúria & kerti boltív
   return (
     <svg
-      className="special-motif special-motif-br"
-      viewBox="0 0 220 220"
-      width="220"
-      height="220"
+      className="special-motif special-motif-bl"
+      viewBox="0 0 240 200"
+      width="240"
+      height="200"
       fill="none"
       stroke="currentColor"
     >
-      {/* Finom gőz */}
-      <g strokeWidth="1.2" strokeLinecap="round" opacity="0.45">
-        <path d="M126 74 Q120 62 128 50" />
-        <path d="M144 70 Q138 56 146 44" />
-      </g>
-      {/* Teáscsésze + csészealj */}
-      <g transform="translate(96,86)" strokeWidth="1.5" opacity="0.6">
-        <path d="M8 8 H68 C66 36 54 50 38 50 C22 50 10 36 8 8 Z" />
-        <path d="M68 14 C82 14 82 36 62 36" />
-        <ellipse cx="38" cy="54" rx="42" ry="6" />
-      </g>
-      {/* Nyitott könyv */}
-      <g transform="translate(36,154)" strokeWidth="1.4" opacity="0.55">
-        <path d="M6 12 Q40 2 74 14 Q108 2 142 12 V42 Q108 32 74 44 Q40 32 6 42 Z" />
-        <line x1="74" y1="14" x2="74" y2="44" />
+      {/* Kúria homlokzat */}
+      <g strokeWidth="2" opacity="0.82">
+        <polygon points="120,48 64,84 176,84" fill="currentColor" opacity="0.2" />
+        <polygon points="120,48 64,84 176,84" />
+        <rect x="44" y="84" width="152" height="84" />
+        {/* Oszlopok */}
+        <line x1="84" y1="84" x2="84" y2="168" />
+        <line x1="108" y1="84" x2="108" y2="168" />
+        <line x1="132" y1="84" x2="132" y2="168" />
+        <line x1="156" y1="84" x2="156" y2="168" />
+        {/* Íves bejárat */}
+        <path d="M110 168 V136 A10 10 0 0 1 130 136 V168" fill="var(--accent)" opacity="0.45" />
+        {/* Oldalsó ablakok */}
+        <rect x="56" y="102" width="14" height="22" rx="2" />
+        <rect x="170" y="102" width="14" height="22" rx="2" />
+        <line x1="24" y1="168" x2="216" y2="168" strokeWidth="2.4" />
       </g>
     </svg>
   );

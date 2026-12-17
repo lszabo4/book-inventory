@@ -340,9 +340,13 @@ body,
 
 .special-motif {
   position: absolute;
-  opacity: 0.28;
+  opacity: 0.3;
   mix-blend-mode: multiply;
   user-select: none;
+}
+
+.special-theme-pride-prejudice .special-motif {
+  opacity: 0.42;
 }
 
 .special-motif-tr {

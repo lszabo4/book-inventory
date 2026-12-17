@@ -50,7 +50,7 @@ export function App() {
   function handleThemeChanged(nextTheme: ThemeSettings) {
     setThemeSettingsState(nextTheme);
     if (nextTheme.specialTheme) {
-      setThemeVariant((prev) => pickRandomVariantIndex(prev));
+      setThemeVariant((prev) => pickRandomVariantIndex(prev, nextTheme.specialTheme));
     }
   }
 
