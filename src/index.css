@@ -349,6 +349,16 @@ body,
   opacity: 0.42;
 }
 
+.special-motif-img {
+  width: min(52vw, 220px);
+  height: auto;
+  max-height: 300px;
+  object-fit: contain;
+  filter: grayscale(100%) contrast(1.08);
+  -webkit-mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 66%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 66%, transparent 100%);
+}
+
 .special-motif-tr {
   top: 0;
   right: 0;

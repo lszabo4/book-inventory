@@ -99,32 +99,14 @@ function TheCureMotif({ variant }: { variant: number }) {
     );
   }
 
-  // 1: Hátulról álló, kócos hajú gitáros sziluett balra nyúló gitárnyakkal
+  // 1: Gitáros alak (saját kép)
   if (variant === 1) {
     return (
-      <svg
-        className="special-motif special-motif-br"
-        viewBox="0 0 220 260"
-        width="210"
-        height="250"
-        fill="currentColor"
-      >
-        {/* Balra nyúló gitárnyak + hangolófej */}
-        <path
-          d="M118 118 L34 80 L30 74 C22 72 18 78 24 84 L32 88 L114 128 Z"
-          opacity="0.82"
-        />
-        {/* Hangolókulcsok */}
-        <circle cx="28" cy="72" r="1.8" opacity="0.85" />
-        <circle cx="33" cy="74" r="1.8" opacity="0.85" />
-        <circle cx="38" cy="76" r="1.8" opacity="0.85" />
-        <circle cx="43" cy="78" r="1.8" opacity="0.85" />
-        {/* Kócos haj + hátulról álló alak sziluett */}
-        <path
-          d="M126 32 L133 18 L139 30 L150 16 L151 31 L165 21 L161 36 L176 33 L167 46 L181 51 L168 58 L176 68 L161 67 C160 72 156 76 152 78 C164 84 170 96 170 116 L167 160 L158 162 L156 218 L160 248 L142 248 L138 206 L133 176 L126 210 L122 248 L104 248 L108 198 L108 160 L100 158 L102 126 C102 104 108 86 122 80 C118 76 116 70 118 64 L106 60 L117 52 L106 42 L119 41 L115 28 Z"
-          opacity="0.78"
-        />
-      </svg>
+      <img
+        src="./themes/tc-guitarist.jpg"
+        alt=""
+        className="special-motif special-motif-img special-motif-br"
+      />
     );
   }
 
@@ -207,41 +189,14 @@ function TheCureMotif({ variant }: { variant: number }) {
 }
 
 function PridePrejudiceMotif({ variant }: { variant: number }) {
-  // 0: Regency táncoló pár sziluett (Büszkeség és balítélet bál hangulat)
+  // 0: Elizabeth & Mr. Darcy (saját rajz 1)
   if (variant === 0) {
     return (
-      <svg
-        className="special-motif special-motif-br"
-        viewBox="0 0 240 240"
-        width="230"
-        height="230"
-        fill="currentColor"
-      >
-        {/* Női alak (empire ruha + konty) */}
-        <path
-          d="M92 64a11 11 0 1 1 0.1 0z M78 60a6 6 0 1 1 0.1 0z"
-          opacity="0.8"
-        />
-        <path
-          d="M90 78 C98 78 106 86 114 96 L128 92 L130 98 L112 106 C106 114 106 124 114 148 C122 174 130 200 134 218 L60 218 C64 194 72 162 78 132 C80 118 78 104 82 90 C84 82 86 78 90 78 Z"
-          opacity="0.78"
-        />
-        {/* Férfi alak (frakk + meghajló tartás) */}
-        <path d="M150 58a11 11 0 1 1 0.1 0z" opacity="0.8" />
-        <path
-          d="M148 72 C160 72 168 82 168 98 L168 136 L176 168 L166 168 L158 140 L152 218 L138 218 L142 156 L134 218 L122 218 L132 134 L126 100 L114 96 L116 90 L132 90 C136 80 140 72 148 72 Z"
-          opacity="0.78"
-        />
-        {/* Finom díszítő ív alul */}
-        <path
-          d="M52 224 Q120 232 188 224"
-          fill="none"
-          stroke="var(--accent)"
-          strokeWidth="2"
-          strokeLinecap="round"
-          opacity="0.85"
-        />
-      </svg>
+      <img
+        src="./themes/pp-couple-1.jpg"
+        alt=""
+        className="special-motif special-motif-img special-motif-br"
+      />
     );
   }
 
@@ -342,33 +297,12 @@ function PridePrejudiceMotif({ variant }: { variant: number }) {
     );
   }
 
-  // 4: Pemberley vidéki kúria & kerti boltív
+  // 4: Elizabeth & Mr. Darcy (saját rajz 2)
   return (
-    <svg
-      className="special-motif special-motif-bl"
-      viewBox="0 0 240 200"
-      width="240"
-      height="200"
-      fill="none"
-      stroke="currentColor"
-    >
-      {/* Kúria homlokzat */}
-      <g strokeWidth="2" opacity="0.82">
-        <polygon points="120,48 64,84 176,84" fill="currentColor" opacity="0.2" />
-        <polygon points="120,48 64,84 176,84" />
-        <rect x="44" y="84" width="152" height="84" />
-        {/* Oszlopok */}
-        <line x1="84" y1="84" x2="84" y2="168" />
-        <line x1="108" y1="84" x2="108" y2="168" />
-        <line x1="132" y1="84" x2="132" y2="168" />
-        <line x1="156" y1="84" x2="156" y2="168" />
-        {/* Íves bejárat */}
-        <path d="M110 168 V136 A10 10 0 0 1 130 136 V168" fill="var(--accent)" opacity="0.45" />
-        {/* Oldalsó ablakok */}
-        <rect x="56" y="102" width="14" height="22" rx="2" />
-        <rect x="170" y="102" width="14" height="22" rx="2" />
-        <line x1="24" y1="168" x2="216" y2="168" strokeWidth="2.4" />
-      </g>
-    </svg>
+    <img
+      src="./themes/pp-couple-2.jpg"
+      alt=""
+      className="special-motif special-motif-img special-motif-bl"
+    />
   );
 }
