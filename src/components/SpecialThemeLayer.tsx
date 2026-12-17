@@ -119,31 +119,46 @@ function TheCureMotif({ variant }: { variant: number }) {
     );
   }
 
-  // 2: Fenyőerdő sziluett + esőcseppek (A Forest / Disintegration)
+  // 2: Elektromos gitár sziluett + apró vörös szív (Friday I'm in Love / Wish hangulat)
   if (variant === 2) {
     return (
       <svg
         className="special-motif special-motif-bl"
-        viewBox="0 0 260 180"
-        width="260"
-        height="180"
-        fill="currentColor"
+        viewBox="0 0 220 220"
+        width="220"
+        height="220"
+        fill="none"
       >
-        <g opacity="0.5">
-          <polygon points="32,180 48,96 64,180" />
-          <polygon points="62,180 84,68 106,180" />
-          <polygon points="98,180 116,108 134,180" />
-          <polygon points="130,180 156,78 182,180" />
-          <polygon points="172,180 190,118 208,180" />
+        <g transform="translate(22, 16) rotate(24 100 110)">
+          {/* Gitárnyak és fej */}
+          <rect x="95" y="10" width="10" height="102" rx="3" fill="currentColor" opacity="0.7" />
+          <path
+            d="M92 6 C92 0 108 0 109 8 L107 26 L93 26 Z"
+            fill="currentColor"
+            opacity="0.75"
+          />
+          {/* Hangolókulcsok */}
+          <circle cx="89" cy="9" r="2.2" fill="currentColor" opacity="0.75" />
+          <circle cx="89" cy="15" r="2.2" fill="currentColor" opacity="0.75" />
+          <circle cx="89" cy="21" r="2.2" fill="currentColor" opacity="0.75" />
+          {/* Gitártest (offset Jazzmaster stílus) */}
+          <path
+            d="M90 106 C76 102 64 112 68 128 C71 138 66 146 60 156 C52 172 64 198 92 202 C122 206 142 186 138 164 C135 150 128 144 130 132 C133 116 122 104 110 108 L105 114 L95 114 Z"
+            fill="currentColor"
+            opacity="0.65"
+          />
+          {/* Koptatólap és húrláb */}
+          <ellipse cx="100" cy="156" rx="16" ry="22" fill="#ffffff" opacity="0.45" />
+          <rect x="88" y="168" width="24" height="5" rx="2" fill="currentColor" opacity="0.85" />
+          <rect x="90" y="144" width="20" height="4" rx="1.5" fill="currentColor" opacity="0.85" />
+          <rect x="90" y="132" width="20" height="4" rx="1.5" fill="currentColor" opacity="0.85" />
         </g>
-        <g stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.45">
-          <line x1="40" y1="22" x2="36" y2="38" />
-          <line x1="88" y1="14" x2="84" y2="30" />
-          <line x1="138" y1="28" x2="134" y2="44" />
-          <line x1="184" y1="18" x2="180" y2="34" />
-          <line x1="216" y1="44" x2="212" y2="60" />
-          <line x1="62" y1="48" x2="58" y2="62" />
-        </g>
+        {/* Apró vörös szív */}
+        <path
+          d="M158 72c-4.5-7.5-15-7.5-18.2.5-3.2 7.5 2.2 15.5 18.2 25 16-9.5 21.4-17.5 18.2-25-3.2-8-13.7-8-18.2-.5z"
+          fill="var(--accent)"
+          opacity="0.8"
+        />
       </svg>
     );
   }
@@ -158,17 +173,17 @@ function TheCureMotif({ variant }: { variant: number }) {
       fill="none"
     >
       <g transform="translate(150,150)">
-        <circle r="76" fill="currentColor" opacity="0.22" />
-        <circle r="64" stroke="currentColor" strokeWidth="1" opacity="0.45" />
-        <circle r="52" stroke="currentColor" strokeWidth="1" opacity="0.4" />
-        <circle r="40" stroke="currentColor" strokeWidth="1" opacity="0.35" />
-        <circle r="24" fill="var(--accent)" opacity="0.45" />
-        <circle r="5" fill="#ffffff" opacity="0.8" />
+        <circle r="76" fill="currentColor" opacity="0.34" />
+        <circle r="64" stroke="currentColor" strokeWidth="1.2" opacity="0.55" />
+        <circle r="52" stroke="currentColor" strokeWidth="1.2" opacity="0.5" />
+        <circle r="40" stroke="currentColor" strokeWidth="1.2" opacity="0.45" />
+        <circle r="24" fill="var(--accent)" opacity="0.6" />
+        <circle r="5" fill="#ffffff" opacity="0.9" />
       </g>
       <path
         d="M52 46l2.5 7.5 7.5 2.5-7.5 2.5L52 66l-2.5-7.5L42 56l7.5-2.5z"
         fill="var(--accent)"
-        opacity="0.55"
+        opacity="0.7"
       />
     </svg>
   );

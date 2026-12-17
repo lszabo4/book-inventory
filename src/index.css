@@ -340,7 +340,7 @@ body,
 
 .special-motif {
   position: absolute;
-  opacity: 0.16;
+  opacity: 0.28;
   mix-blend-mode: multiply;
   user-select: none;
 }
