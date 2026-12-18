@@ -1,5 +1,5 @@
 import type { SeasonalEvent } from '../utils/seasonal';
-import { SeasonalIcon } from './SeasonalIcon';
+import { isTopCornerSeasonal, SeasonalIcon } from './SeasonalIcon';
 
 interface LibraryBannerProps {
   title: string;
@@ -7,8 +7,14 @@ interface LibraryBannerProps {
 }
 
 export function LibraryBanner({ title, seasonalEvent }: LibraryBannerProps) {
+  const seasonalClass = !seasonalEvent
+    ? ''
+    : isTopCornerSeasonal(seasonalEvent)
+      ? 'library-banner-seasonal-left'
+      : 'library-banner-seasonal-right';
+
   return (
-    <div className={`library-banner ${seasonalEvent ? 'library-banner-has-seasonal' : ''}`}>
+    <div className={`library-banner ${seasonalClass}`}>
       <span className="library-banner-title">{title}</span>
       {seasonalEvent && <SeasonalIcon event={seasonalEvent} placement="banner" />}
     </div>

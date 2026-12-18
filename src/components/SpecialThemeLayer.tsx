@@ -99,22 +99,22 @@ function TheCureMotif({ variant }: { variant: number }) {
     );
   }
 
-  // 1: Gitáros alak (saját kép)
+  // 1: Gitáros alak (saját kép) – egészen a bal szélre tolva
   if (variant === 1) {
     return (
       <img
         src="./themes/tc-guitarist.png"
         alt=""
-        className="special-motif special-motif-img special-motif-br"
+        className="special-motif special-motif-img special-motif-bl-flush"
       />
     );
   }
 
-  // 2: Elektromos gitár sziluett + apró vörös szív (Friday I'm in Love / Wish hangulat)
+  // 2: Elektromos gitár sziluett + apró vörös szív – jobb oldalon
   if (variant === 2) {
     return (
       <svg
-        className="special-motif special-motif-bl"
+        className="special-motif special-motif-br"
         viewBox="0 0 220 220"
         width="220"
         height="220"
@@ -154,10 +154,10 @@ function TheCureMotif({ variant }: { variant: number }) {
     );
   }
 
-  // 3: Éjszakai félhold + denevérek + vörös csillag
+  // 3: Éjszakai félhold + denevérek + vörös csillag – bal oldalon
   return (
     <svg
-      className="special-motif special-motif-tr"
+      className="special-motif special-motif-tl"
       viewBox="0 0 220 220"
       width="210"
       height="210"
@@ -165,22 +165,22 @@ function TheCureMotif({ variant }: { variant: number }) {
     >
       {/* Félhold */}
       <path
-        d="M148 34a36 36 0 1 0 34 49 28 28 0 1 1-34-49z"
+        d="M54 34a36 36 0 1 0 34 49 28 28 0 1 1-34-49z"
         opacity="0.65"
       />
       {/* Denevér 1 */}
       <path
-        d="M72 88 C62 78 48 80 42 90 C50 88 56 91 58 96 C64 92 68 94 72 98 C76 94 80 92 86 96 C88 91 94 88 102 90 C96 80 82 78 72 88 Z"
+        d="M138 88 C128 78 114 80 108 90 C116 88 122 91 124 96 C130 92 134 94 138 98 C142 94 146 92 152 96 C154 91 160 88 168 90 C162 80 148 78 138 88 Z"
         opacity="0.75"
       />
       {/* Denevér 2 */}
       <path
-        d="M136 132 C129 125 118 126 113 134 C119 132 124 135 126 138 C130 135 133 137 136 140 C139 137 142 135 146 138 C148 135 153 132 159 134 C154 126 143 125 136 132 Z"
+        d="M78 136 C71 129 60 130 55 138 C61 136 66 139 68 142 C72 139 75 141 78 144 C81 141 84 139 88 142 C90 139 95 136 101 138 C96 130 85 129 78 136 Z"
         opacity="0.65"
       />
       {/* Vörös csillag */}
       <path
-        d="M104 42l2.4 7.2 7.2 2.4-7.2 2.4-2.4 7.2-2.4-7.2-7.2-2.4 7.2-2.4z"
+        d="M114 42l2.4 7.2 7.2 2.4-7.2 2.4-2.4 7.2-2.4-7.2-7.2-2.4 7.2-2.4z"
         fill="var(--accent)"
         opacity="0.85"
       />

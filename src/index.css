@@ -116,8 +116,12 @@ body,
   overflow: visible;
 }
 
-.library-banner-has-seasonal {
-  padding-right: 34px;
+.library-banner-seasonal-left {
+  padding-left: 26px;
+}
+
+.library-banner-seasonal-right {
+  padding-right: 40px;
 }
 
 .seasonal-icon {
@@ -131,10 +135,27 @@ body,
 
 .seasonal-icon-banner {
   position: absolute;
-  right: -4px;
-  top: -10px;
-  transform: rotate(15deg);
   pointer-events: auto;
+}
+
+/* Mikulás sapka: a fejlécsáv bal felső sarkára "ráhúzva" */
+.seasonal-icon-banner-hat {
+  left: -8px;
+  top: -11px;
+  transform: rotate(-18deg);
+}
+
+/* Újévi tűzijáték/csillag: szintén a bal felső sarkon */
+.seasonal-icon-banner-top-left {
+  left: -7px;
+  top: -10px;
+  transform: rotate(-10deg);
+}
+
+/* Nyuszi, torta, virág, könyv, tök: az aljuk a fejlécsáv alján ül */
+.seasonal-icon-banner-bottom-right {
+  right: 8px;
+  bottom: -1px;
 }
 
 .seasonal-icon-footer {
@@ -366,6 +387,11 @@ body,
   right: 0;
 }
 
+.special-motif-tl {
+  top: 6px;
+  left: -6px;
+}
+
 .special-motif-br {
   right: -8px;
   bottom: calc(130px + env(safe-area-inset-bottom));
@@ -374,6 +400,11 @@ body,
 .special-motif-bl {
   left: -8px;
   bottom: calc(64px + env(safe-area-inset-bottom));
+}
+
+.special-motif-bl-flush {
+  left: -26px;
+  bottom: calc(60px + env(safe-area-inset-bottom));
 }
 
 .special-theme-whisper {

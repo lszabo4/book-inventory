@@ -5,11 +5,20 @@ interface SeasonalIconProps {
   placement?: 'banner' | 'footer';
 }
 
+export function isTopCornerSeasonal(event?: SeasonalEvent | null): boolean {
+  return event?.id === 'christmas' || event?.id === 'new-year';
+}
+
 export function SeasonalIcon({ event, placement = 'footer' }: SeasonalIconProps) {
   const size = placement === 'banner' ? 30 : 22;
+  const bannerPosClass = isTopCornerSeasonal(event)
+    ? event.id === 'christmas'
+      ? 'seasonal-icon-banner-hat'
+      : 'seasonal-icon-banner-top-left'
+    : 'seasonal-icon-banner-bottom-right';
   const className =
     placement === 'banner'
-      ? 'seasonal-icon seasonal-icon-banner'
+      ? `seasonal-icon seasonal-icon-banner ${bannerPosClass}`
       : 'seasonal-icon seasonal-icon-footer';
 
   if (event.id === 'birthday') {
