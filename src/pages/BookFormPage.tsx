@@ -319,17 +319,65 @@ export function BookFormPage({
   const today = getTodayStrings();
   const storeSearchQuery = normalizeIsbn(isbn) ?? title.trim();
 
+  const saveLabel = saving
+    ? 'Mentés...'
+    : isEditing
+      ? 'Változások mentése'
+      : 'Könyv mentése';
+
   return (
     <div className="page">
       <header className="subpage-header">
-        <button type="button" className="btn btn-ghost" onClick={onCancel}>
-          ← Vissza
+        <button
+          type="button"
+          className="btn btn-ghost header-icon-btn"
+          onClick={onCancel}
+          aria-label="Vissza"
+          title="Vissza"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </svg>
         </button>
         <h1>{isEditing ? 'Könyv szerkesztése' : 'Új könyv hozzáadása'}</h1>
-        <div className="header-spacer" />
+        <button
+          type="submit"
+          form="book-form"
+          className="btn btn-primary header-icon-btn"
+          disabled={saving || Boolean(duplicates.isbnMatch)}
+          aria-label={saveLabel}
+          title={saveLabel}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+            <polyline points="17 21 17 13 7 13 7 21" />
+            <polyline points="7 3 7 8 15 8" />
+          </svg>
+        </button>
       </header>
 
-      <form className="form-stack" onSubmit={handleSubmit}>
+      <form id="book-form" className="form-stack" onSubmit={handleSubmit}>
         <section className="card form-section">
           <label className="field-label" htmlFor="isbn-input">
             ISBN (opcionális)
@@ -701,7 +749,7 @@ export function BookFormPage({
             className="btn btn-primary btn-lg"
             disabled={saving || Boolean(duplicates.isbnMatch)}
           >
-            {saving ? 'Mentés...' : isEditing ? 'Változások mentése' : 'Könyv mentése'}
+            {saveLabel}
           </button>
 
           {isEditing && (
