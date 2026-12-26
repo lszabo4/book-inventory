@@ -155,12 +155,37 @@ export function SettingsPage({
     onThemeChange(saved);
   }
 
+  function handleSelectPreset(presetTheme: ThemeSettings) {
+    setCustomThemeOpen(false);
+    updateTheme(presetTheme);
+  }
+
+  function handleSelectCustomTheme() {
+    setCustomThemeOpen(true);
+    if (theme.specialTheme) {
+      updateTheme({
+        primaryColor: theme.primaryColor,
+        accentColor: theme.accentColor,
+      });
+    }
+  }
+
   function handleResetTheme() {
+    setCustomThemeOpen(false);
     const defaults = resetThemeSettings();
     setTheme(defaults);
     applyThemeColors(defaults);
     onThemeChange(defaults);
   }
+
+  const activePreset = THEME_PRESETS.find(
+    (preset) =>
+      preset.theme.primaryColor === theme.primaryColor &&
+      preset.theme.accentColor === theme.accentColor &&
+      preset.theme.specialTheme === theme.specialTheme,
+  );
+  const [customThemeOpen, setCustomThemeOpen] = useState<boolean>(() => !activePreset);
+  const isCustomTheme = customThemeOpen || !activePreset;
 
   const isDefaultTheme =
     theme.primaryColor === DEFAULT_THEME.primaryColor &&
@@ -247,59 +272,16 @@ export function SettingsPage({
           <hr className="section-divider" />
 
           <div className="field-group">
-            <span className="field-label">Színtéma (automatikus kontrasztos betűszínnel)</span>
-            <div className="color-picker-grid">
-              <label className="color-picker-item">
-                <input
-                  type="color"
-                  className="color-swatch-input"
-                  value={theme.primaryColor}
-                  onChange={(e) =>
-                    updateTheme({
-                      primaryColor: e.target.value,
-                      accentColor: theme.accentColor,
-                    })
-                  }
-                />
-                <span>
-                  <strong>Fő szín</strong>
-                  <small className="color-hex">
-                    {theme.primaryColor} · Betű: {contrastLabel}
-                  </small>
-                </span>
-              </label>
-
-              <label className="color-picker-item">
-                <input
-                  type="color"
-                  className="color-swatch-input"
-                  value={theme.accentColor}
-                  onChange={(e) =>
-                    updateTheme({
-                      primaryColor: theme.primaryColor,
-                      accentColor: e.target.value,
-                    })
-                  }
-                />
-                <span>
-                  <strong>Kiemelő szín</strong>
-                  <small className="color-hex">{theme.accentColor}</small>
-                </span>
-              </label>
-            </div>
-
-            <div className="preset-row" aria-label="Előre beállított színpaletták">
+            <span className="field-label">Színtéma</span>
+            <div className="preset-row" aria-label="Színtémák">
               {THEME_PRESETS.map((preset) => {
-                const isActive =
-                  preset.theme.primaryColor === theme.primaryColor &&
-                  preset.theme.accentColor === theme.accentColor &&
-                  preset.theme.specialTheme === theme.specialTheme;
+                const isActive = !isCustomTheme && activePreset?.id === preset.id;
                 return (
                   <button
-                    key={preset.name}
+                    key={preset.id}
                     type="button"
                     className={`preset-chip ${isActive ? 'preset-chip-active' : ''}`}
-                    onClick={() => updateTheme(preset.theme)}
+                    onClick={() => handleSelectPreset(preset.theme)}
                   >
                     <span
                       className="preset-dot"
@@ -311,7 +293,64 @@ export function SettingsPage({
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                className={`preset-chip ${isCustomTheme ? 'preset-chip-active' : ''}`}
+                onClick={handleSelectCustomTheme}
+              >
+                <span
+                  className="preset-dot"
+                  style={{
+                    background:
+                      'conic-gradient(#ef4444, #f59e0b, #22c55e, #3b82f6, #a855f7, #ef4444)',
+                  }}
+                />
+                Egyedi
+              </button>
             </div>
+
+            {isCustomTheme && (
+              <div className="color-picker-grid">
+                <label className="color-picker-item">
+                  <input
+                    type="color"
+                    className="color-swatch-input"
+                    value={theme.primaryColor}
+                    onChange={(e) =>
+                      updateTheme({
+                        primaryColor: e.target.value,
+                        accentColor: theme.accentColor,
+                      })
+                    }
+                  />
+                  <span>
+                    <strong>Fő szín</strong>
+                    <small className="color-hex">
+                      {theme.primaryColor} · Betű: {contrastLabel}
+                    </small>
+                  </span>
+                </label>
+
+                <label className="color-picker-item">
+                  <input
+                    type="color"
+                    className="color-swatch-input"
+                    value={theme.accentColor}
+                    onChange={(e) =>
+                      updateTheme({
+                        primaryColor: theme.primaryColor,
+                        accentColor: e.target.value,
+                      })
+                    }
+                  />
+                  <span>
+                    <strong>Kiemelő szín</strong>
+                    <small className="color-hex">{theme.accentColor}</small>
+                  </span>
+                </label>
+              </div>
+            )}
 
             <LibraryBanner title={titleDraft.trim() || 'Előnézet – Könyvtáram'} />
 
