@@ -423,6 +423,22 @@ export function LibraryPage({
                             </span>
                           </div>
 
+                          {book.originalTitle && (
+                            <div className="book-original-title">
+                              <button
+                                type="button"
+                                className="original-title-link"
+                                title="Azonos eredeti című kiadások szűrése"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedOriginalTitle(book.originalTitle!);
+                                }}
+                              >
+                                ({book.originalTitle})
+                              </button>
+                            </div>
+                          )}
+
                           {book.authors.length > 0 && (
                             <div className="book-authors">
                               {book.authors.map((author, idx) => (
@@ -446,19 +462,6 @@ export function LibraryPage({
                           <div className="book-meta">
                             {book.rating !== undefined && book.rating > 0 && (
                               <StarRatingDisplay rating={book.rating} />
-                            )}
-                            {book.originalTitle && (
-                              <button
-                                type="button"
-                                className="meta-pill meta-pill-btn"
-                                title="Azonos eredeti című kiadások szűrése"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedOriginalTitle(book.originalTitle!);
-                                }}
-                              >
-                                Eredeti: {book.originalTitle}
-                              </button>
                             )}
                             {book.publisher && (
                               <button
