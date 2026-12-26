@@ -63,10 +63,6 @@ interface StarRatingInputProps {
 export function StarRatingInput({ value, onChange }: StarRatingInputProps) {
   const idPrefix = useId();
 
-  function handleSelect(target: number) {
-    onChange(value === target ? 0 : target);
-  }
-
   return (
     <div className="star-rating-input-row">
       <div className="star-rating-stars" role="group" aria-label="Könyv értékelése">
@@ -88,7 +84,7 @@ export function StarRatingInput({ value, onChange }: StarRatingInputProps) {
                 aria-label={`${formatRating(halfVal)} csillag`}
                 aria-pressed={value === halfVal}
                 title={`${formatRating(halfVal)} / 5`}
-                onClick={() => handleSelect(halfVal)}
+                onClick={() => onChange(halfVal)}
               />
               <button
                 type="button"
@@ -96,7 +92,7 @@ export function StarRatingInput({ value, onChange }: StarRatingInputProps) {
                 aria-label={`${formatRating(fullVal)} csillag`}
                 aria-pressed={value === fullVal}
                 title={`${formatRating(fullVal)} / 5`}
-                onClick={() => handleSelect(fullVal)}
+                onClick={() => onChange(fullVal)}
               />
             </div>
           );

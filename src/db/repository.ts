@@ -530,6 +530,13 @@ export function createBookRepository(database: BookInventoryDatabase = db) {
         return a.titleNormalized.localeCompare(b.titleNormalized);
       }
 
+      if (sortBy === 'rating_desc') {
+        const aRating = a.rating ?? -1;
+        const bRating = b.rating ?? -1;
+        if (aRating !== bRating) return bRating - aRating;
+        return a.titleNormalized.localeCompare(b.titleNormalized);
+      }
+
       if (sortBy === 'year_desc') {
         const aYear = a.publishedYear ?? -1;
         const bYear = b.publishedYear ?? -1;

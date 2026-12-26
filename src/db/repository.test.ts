@@ -313,4 +313,21 @@ describe('BookRepository (IndexedDB 3NF)', () => {
     });
     expect(cleared.rating).toBeUndefined();
   });
+
+  it('rating_desc rendezés: legjobb értékelés elöl, azonos értékelésnél cím szerint ABC-ben, értékelés nélküliek hátul', async () => {
+    await repo.createBook({ title: 'Zebra', authors: [], status: 'read', rating: 5 });
+    await repo.createBook({ title: 'Abigél', authors: [], status: 'read', rating: 5 });
+    await repo.createBook({ title: 'Az ajtó', authors: [], status: 'read', rating: 4.5 });
+    await repo.createBook({ title: 'Bál', authors: [], status: 'unread' });
+    await repo.createBook({ title: 'Alapítvány', authors: [], status: 'unread' });
+
+    const sorted = await repo.searchBooks({ sortBy: 'rating_desc' });
+    expect(sorted.map((b) => b.title)).toEqual([
+      'Abigél',
+      'Zebra',
+      'Az ajtó',
+      'Alapítvány',
+      'Bál',
+    ]);
+  });
 });

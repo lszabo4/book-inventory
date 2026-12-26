@@ -69,6 +69,7 @@ export interface BookInput {
 export type BookSortOption =
   | 'reading_priority'
   | 'updated_desc'
+  | 'rating_desc'
   | 'title_asc'
   | 'author_asc'
   | 'year_desc';
