@@ -397,10 +397,9 @@ export function SettingsPage({
             <LibraryBanner title={titleDraft.trim() || 'Előnézet – Könyvtáram'} />
 
             <p className="muted">
-              Az alkalmazás ikonja is felveszi a fő színt. A már kitett kezdőképernyős ikon
-              frissítéséhez Androidon tedd ki újra az appot a Chrome-ból (az adatok megmaradnak);
-              iOS-en a Safari külön tárhelyet használ, ezért újrakitétel előtt érdemes CSV mentést
-              készíteni.
+              Az alkalmazás ikonja is felveszi a fő színt. Androidon a már kitett kezdőképernyős
+              ikon frissítéséhez tedd ki újra az appot a Chrome-ból (az adatok megmaradnak); iOS-en
+              ez nem működik, ott a kezdőképernyős ikon az alapértelmezett színű marad.
             </p>
 
             {!isDefaultTheme && (
