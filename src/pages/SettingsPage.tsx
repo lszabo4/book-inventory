@@ -181,16 +181,13 @@ export function SettingsPage({
   const activePreset = THEME_PRESETS.find(
     (preset) =>
       preset.theme.primaryColor === theme.primaryColor &&
-      preset.theme.accentColor === theme.accentColor &&
       preset.theme.specialTheme === theme.specialTheme,
   );
   const [customThemeOpen, setCustomThemeOpen] = useState<boolean>(() => !activePreset);
   const isCustomTheme = customThemeOpen || !activePreset;
 
   const isDefaultTheme =
-    theme.primaryColor === DEFAULT_THEME.primaryColor &&
-    theme.accentColor === DEFAULT_THEME.accentColor &&
-    !theme.specialTheme;
+    theme.primaryColor === DEFAULT_THEME.primaryColor && !theme.specialTheme;
   const contrastLabel =
     getContrastTextColor(theme.primaryColor) === '#ffffff' ? 'Fehér' : 'Sötét';
 
@@ -200,7 +197,47 @@ export function SettingsPage({
         <h1>Adatkezelés és beállítások</h1>
       </header>
 
-      <div className="form-stack">
+      <div className="form-stack settings-stack">
+        <section className="card form-section">
+          <h2>Könyvtár áttekintés</h2>
+          {stats && (
+            <div className="stats-grid">
+              <div className="stat-box">
+                <span className="stat-value">{stats.bookCount}</span>
+                <span className="stat-label">Könyv</span>
+              </div>
+              <div className="stat-box">
+                <span className="stat-value">{stats.authorCount}</span>
+                <span className="stat-label">Szerző</span>
+              </div>
+              <div className="stat-box">
+                <span className="stat-value">{stats.readingLogCount}</span>
+                <span className="stat-label">Elolvasás</span>
+              </div>
+            </div>
+          )}
+
+          <div className="storage-row">
+            <div>
+              <strong>Helyi tartós tárhely:</strong>{' '}
+              {!storageStatus.supported
+                ? 'A böngésző nem jelzi külön'
+                : storageStatus.persisted
+                  ? 'Aktív (védett az automatikus törléstől)'
+                  : 'Nincs még engedélyezve'}
+            </div>
+            {storageStatus.supported && !storageStatus.persisted && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => void handleRequestPersist()}
+              >
+                Engedélyezés kérése
+              </button>
+            )}
+          </div>
+        </section>
+
         <section className="card form-section">
           <h2>Megjelenítés</h2>
           <form className="field-group" onSubmit={handleSaveLibraryTitle}>
@@ -272,6 +309,29 @@ export function SettingsPage({
           <hr className="section-divider" />
 
           <div className="field-group">
+            <label className="field-label" htmlFor="default-sort-select">
+              Alapértelmezett rendezés a főoldalon
+            </label>
+            <select
+              id="default-sort-select"
+              className="text-input"
+              value={defaultSort}
+              onChange={(e) => {
+                const saved = setDefaultSortOption(e.target.value as BookSortOption);
+                onDefaultSortChange(saved);
+              }}
+            >
+              {BOOK_SORT_OPTIONS.map((opt) => (
+                <option key={opt} value={opt}>
+                  {BOOK_SORT_LABELS[opt]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <hr className="section-divider" />
+
+          <div className="field-group">
             <span className="field-label">Színtéma</span>
             <div className="preset-row" aria-label="Színtémák">
               {THEME_PRESETS.map((preset) => {
@@ -286,7 +346,9 @@ export function SettingsPage({
                     <span
                       className="preset-dot"
                       style={{
-                        background: `linear-gradient(135deg, ${preset.theme.primaryColor} 60%, ${preset.theme.accentColor} 60%)`,
+                        background: preset.theme.specialTheme
+                          ? `linear-gradient(135deg, ${preset.theme.primaryColor} 60%, ${preset.theme.accentColor} 60%)`
+                          : preset.theme.primaryColor,
                       }}
                     />
                     {preset.name}
@@ -311,45 +373,25 @@ export function SettingsPage({
             </div>
 
             {isCustomTheme && (
-              <div className="color-picker-grid">
-                <label className="color-picker-item">
-                  <input
-                    type="color"
-                    className="color-swatch-input"
-                    value={theme.primaryColor}
-                    onChange={(e) =>
-                      updateTheme({
-                        primaryColor: e.target.value,
-                        accentColor: theme.accentColor,
-                      })
-                    }
-                  />
-                  <span>
-                    <strong>Fő szín</strong>
-                    <small className="color-hex">
-                      {theme.primaryColor} · Betű: {contrastLabel}
-                    </small>
-                  </span>
-                </label>
-
-                <label className="color-picker-item">
-                  <input
-                    type="color"
-                    className="color-swatch-input"
-                    value={theme.accentColor}
-                    onChange={(e) =>
-                      updateTheme({
-                        primaryColor: theme.primaryColor,
-                        accentColor: e.target.value,
-                      })
-                    }
-                  />
-                  <span>
-                    <strong>Kiemelő szín</strong>
-                    <small className="color-hex">{theme.accentColor}</small>
-                  </span>
-                </label>
-              </div>
+              <label className="color-picker-item">
+                <input
+                  type="color"
+                  className="color-swatch-input"
+                  value={theme.primaryColor}
+                  onChange={(e) =>
+                    updateTheme({
+                      primaryColor: e.target.value,
+                      accentColor: DEFAULT_THEME.accentColor,
+                    })
+                  }
+                />
+                <span>
+                  <strong>Fő szín</strong>
+                  <small className="color-hex">
+                    {theme.primaryColor} · Betű: {contrastLabel}
+                  </small>
+                </span>
+              </label>
             )}
 
             <LibraryBanner title={titleDraft.trim() || 'Előnézet – Könyvtáram'} />
@@ -369,69 +411,6 @@ export function SettingsPage({
                 onClick={handleResetTheme}
               >
                 Alapértelmezett színek visszaállítása
-              </button>
-            )}
-          </div>
-
-          <hr className="section-divider" />
-
-          <div className="field-group">
-            <label className="field-label" htmlFor="default-sort-select">
-              Alapértelmezett rendezés a főoldalon
-            </label>
-            <select
-              id="default-sort-select"
-              className="text-input"
-              value={defaultSort}
-              onChange={(e) => {
-                const saved = setDefaultSortOption(e.target.value as BookSortOption);
-                onDefaultSortChange(saved);
-              }}
-            >
-              {BOOK_SORT_OPTIONS.map((opt) => (
-                <option key={opt} value={opt}>
-                  {BOOK_SORT_LABELS[opt]}
-                </option>
-              ))}
-            </select>
-          </div>
-        </section>
-
-        <section className="card form-section">
-          <h2>Könyvtár áttekintés</h2>
-          {stats && (
-            <div className="stats-grid">
-              <div className="stat-box">
-                <span className="stat-value">{stats.bookCount}</span>
-                <span className="stat-label">Könyv</span>
-              </div>
-              <div className="stat-box">
-                <span className="stat-value">{stats.authorCount}</span>
-                <span className="stat-label">Szerző</span>
-              </div>
-              <div className="stat-box">
-                <span className="stat-value">{stats.readingLogCount}</span>
-                <span className="stat-label">Elolvasás</span>
-              </div>
-            </div>
-          )}
-
-          <div className="storage-row">
-            <div>
-              <strong>Helyi tartós tárhely:</strong>{' '}
-              {!storageStatus.supported
-                ? 'A böngésző nem jelzi külön'
-                : storageStatus.persisted
-                  ? 'Aktív (védett az automatikus törléstől)'
-                  : 'Nincs még engedélyezve'}
-            </div>
-            {storageStatus.supported && !storageStatus.persisted && (
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => void handleRequestPersist()}
-              >
-                Engedélyezés kérése
               </button>
             )}
           </div>
