@@ -451,8 +451,9 @@ export function SettingsPage({
         <section className="card form-section">
           <h2>CSV Export (Biztonsági mentés)</h2>
           <p className="muted">
-            Minden könyv, szerző és olvasási dátum letöltése Excel-kompatibilis (UTF-8 BOM) CSV
-            fájlba.
+            Minden könyv, szerző, értékelés és olvasási dátum letöltése Excel-kompatibilis (UTF-8
+            BOM) CSV fájlba. Gyorsmentésként az alsó sáv <strong>Export</strong> gombjával is
+            bármikor elérhető.
           </p>
           <button
             type="button"

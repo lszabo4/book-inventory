@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BarcodeScanner } from './components/BarcodeScanner';
 import {
   pickRandomVariantIndex,
   SpecialThemeLayer,
 } from './components/SpecialThemeLayer';
+import { bookRepository } from './db/repository';
 import {
   getBirthday,
   getDefaultSortOption,
@@ -16,6 +17,11 @@ import { BulkImportPage } from './pages/BulkImportPage';
 import { LibraryPage } from './pages/LibraryPage';
 import { ResetPage } from './pages/ResetPage';
 import { SettingsPage } from './pages/SettingsPage';
+import {
+  buildExportFilename,
+  downloadCsvFile,
+  exportLibraryToCsv,
+} from './services/csv';
 import type { BookSortOption } from './types/book';
 import type { ThemeSettings } from './utils/theme';
 
@@ -46,6 +52,45 @@ export function App() {
   const [themeVariant, setThemeVariant] = useState<number>(() =>
     pickRandomVariantIndex(),
   );
+  const [exporting, setExporting] = useState(false);
+  const [exportToast, setExportToast] = useState<string | null>(null);
+  const exportToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function showExportToast(message: string) {
+    setExportToast(message);
+    if (exportToastTimerRef.current) {
+      clearTimeout(exportToastTimerRef.current);
+    }
+    exportToastTimerRef.current = setTimeout(() => {
+      setExportToast(null);
+    }, 2800);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (exportToastTimerRef.current) {
+        clearTimeout(exportToastTimerRef.current);
+      }
+    };
+  }, []);
+
+  async function handleQuickExport() {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const stats = await bookRepository.getLibraryStats();
+      if (stats.bookCount === 0) {
+        showExportToast('Nincs exportálható könyv a könyvtárban.');
+        return;
+      }
+      const csv = await exportLibraryToCsv();
+      const filename = buildExportFilename();
+      downloadCsvFile(csv, filename);
+      showExportToast(`Mentés letöltve: ${filename}`);
+    } finally {
+      setExporting(false);
+    }
+  }
 
   function handleThemeChanged(nextTheme: ThemeSettings) {
     setThemeSettingsState(nextTheme);
@@ -151,15 +196,32 @@ export function App() {
           </button>
           <button
             type="button"
+            className="bottom-nav-item"
+            disabled={exporting}
+            onClick={() => void handleQuickExport()}
+          >
+            <span className="nav-icon" aria-hidden="true">
+              💾
+            </span>
+            <span>{exporting ? 'Mentés...' : 'Export'}</span>
+          </button>
+          <button
+            type="button"
             className={`bottom-nav-item ${view.name === 'settings' ? 'active' : ''}`}
             onClick={() => setView({ name: 'settings' })}
           >
             <span className="nav-icon" aria-hidden="true">
               ⚙️
             </span>
-            <span>Adatkezelés</span>
+            <span>Beállítások</span>
           </button>
         </nav>
+      )}
+
+      {exportToast && (
+        <div className="toast-banner" role="status" aria-live="polite">
+          {exportToast}
+        </div>
       )}
 
       {scanner.open && scanner.mode === 'search' && (
