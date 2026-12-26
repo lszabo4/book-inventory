@@ -47,6 +47,7 @@ export function BookFormPage({
 
   const [isbn, setIsbn] = useState(initialIsbn ?? '');
   const [title, setTitle] = useState('');
+  const [originalTitle, setOriginalTitle] = useState('');
   const [authors, setAuthors] = useState<string[]>([]);
   const [authorDraft, setAuthorDraft] = useState('');
   const [publisher, setPublisher] = useState('');
@@ -89,6 +90,7 @@ export function BookFormPage({
     if (!bookId) {
       setIsbn(initialIsbn ?? '');
       setTitle('');
+      setOriginalTitle('');
       setAuthors([]);
       setAuthorDraft('');
       setPublisher('');
@@ -114,6 +116,7 @@ export function BookFormPage({
       if (cancelled || !book) return;
       setIsbn(book.isbn ?? '');
       setTitle(book.title);
+      setOriginalTitle(book.originalTitle ?? '');
       setAuthors(book.authors.map((a) => a.name));
       setAuthorDraft('');
       setPublisher(book.publisher ?? '');
@@ -279,6 +282,7 @@ export function BookFormPage({
       const payload = {
         isbn,
         title,
+        originalTitle,
         authors: effectiveAuthors,
         publisher,
         publishedYear,
@@ -467,6 +471,20 @@ export function BookFormPage({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
+            />
+          </div>
+
+          <div className="field-group">
+            <label className="field-label" htmlFor="original-title-input">
+              Eredeti cím (opcionális)
+            </label>
+            <input
+              id="original-title-input"
+              type="text"
+              className="text-input"
+              placeholder="pl. Pride and Prejudice (több kiadás összekötéséhez)"
+              value={originalTitle}
+              onChange={(e) => setOriginalTitle(e.target.value)}
             />
           </div>
 

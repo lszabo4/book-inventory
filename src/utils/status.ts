@@ -4,9 +4,15 @@ export const STATUS_LABELS: Record<ReadingStatus, string> = {
   unread: 'Olvasatlan',
   reading: 'Olvasom',
   read: 'Elolvastam',
+  read_other_edition: 'Más kiadásban olvastam',
 };
 
-export const ALL_STATUSES: ReadingStatus[] = ['unread', 'reading', 'read'];
+export const ALL_STATUSES: ReadingStatus[] = [
+  'unread',
+  'reading',
+  'read',
+  'read_other_edition',
+];
 
 export const BOOK_SORT_LABELS: Record<BookSortOption, string> = {
   reading_priority: 'Állapot szerint',

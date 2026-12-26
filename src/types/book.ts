@@ -1,4 +1,4 @@
-export type ReadingStatus = 'unread' | 'reading' | 'read';
+export type ReadingStatus = 'unread' | 'reading' | 'read' | 'read_other_edition';
 
 export interface BookRecord {
   id: string;
@@ -6,6 +6,7 @@ export interface BookRecord {
   isbn?: string;
   title: string;
   titleNormalized: string;
+  originalTitle?: string;
   publisher?: string;
   publishedYear?: number;
   /** Rugalmas beszerzési dátum: YYYY, YYYY-MM vagy YYYY-MM-DD */
@@ -54,6 +55,7 @@ export interface ReadingLogInput {
 export interface BookInput {
   isbn?: string;
   title: string;
+  originalTitle?: string;
   authors: string[];
   publisher?: string;
   publishedYear?: number | string;
@@ -79,6 +81,7 @@ export interface BookSearchFilter {
   status?: ReadingStatus | 'all';
   authorId?: string;
   publisher?: string;
+  originalTitle?: string;
   sortBy?: BookSortOption;
 }
 

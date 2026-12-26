@@ -40,6 +40,7 @@ describe('CSV Export / Import és round-trip (3NF)', () => {
     await repo.createBook({
       isbn: '978-963-479-123-4',
       title: 'Az ajtó',
+      originalTitle: 'The Door',
       authors: ['Szabó Magda'],
       publisher: 'Európa Könyvkiadó',
       publishedYear: 2020,
@@ -93,6 +94,7 @@ describe('CSV Export / Import és round-trip (3NF)', () => {
 
     const ajto = await repo.findBookByIsbn('9789634791234');
     expect(ajto?.title).toBe('Az ajtó');
+    expect(ajto?.originalTitle).toBe('The Door');
     expect(ajto?.publisher).toBe('Európa Könyvkiadó');
     expect(ajto?.publishedYear).toBe(2020);
     expect(ajto?.acquiredAt).toBe('2021-05');
@@ -146,10 +148,11 @@ describe('CSV Export / Import és round-trip (3NF)', () => {
     expect(buildExportFilename(new Date(2026, 11, 14))).toBe('konyvtar-2026-12-14.csv');
   });
 
-  it('visszafelé kompatibilisen importálja a régi, rating oszlop nélküli CSV-t és merge esetén megőrzi a meglévő értékelést', async () => {
+  it('visszafelé kompatibilisen importálja a régi, rating és originalTitle oszlop nélküli CSV-t és merge esetén megőrzi a meglévő adatokat', async () => {
     await repo.createBook({
       isbn: '9789634791234',
       title: 'Az ajtó',
+      originalTitle: 'The Door',
       authors: ['Szabó Magda'],
       status: 'read',
       rating: 4.5,
@@ -171,10 +174,42 @@ describe('CSV Export / Import és round-trip (3NF)', () => {
 
     const ajto = await repo.findBookByIsbn('9789634791234');
     expect(ajto?.rating).toBe(4.5);
+    expect(ajto?.originalTitle).toBe('The Door');
     expect(ajto?.notes).toBe('Régi export megjegyzés');
 
     const elveszett = await repo.findBookByIsbn('9780060853983');
     expect(elveszett?.rating).toBeUndefined();
+    expect(elveszett?.originalTitle).toBeUndefined();
+  });
+
+  it('exportálja és visszatölti a read_other_edition állapotot és az originalTitle mezőt', async () => {
+    await repo.createBook({
+      isbn: '9780141439518',
+      title: 'Pride and Prejudice',
+      authors: ['Jane Austen'],
+      status: 'read_other_edition',
+    });
+    await repo.createBook({
+      isbn: '9789630799999',
+      title: 'Büszkeség és balítélet',
+      originalTitle: 'Pride and Prejudice',
+      authors: ['Jane Austen'],
+      status: 'read',
+    });
+
+    const csv = await exportLibraryToCsv(repo);
+    expect(csv).toContain('originalTitle');
+    expect(csv).toContain('read_other_edition');
+
+    await repo.resetDatabase();
+    const preview = await previewCsvImport(csv, repo);
+    expect(preview.errors).toEqual([]);
+    await importCsvIntoLibrary(preview, 'add_only', repo);
+
+    const eng = await repo.findBookByIsbn('9780141439518');
+    expect(eng?.status).toBe('read_other_edition');
+    const hu = await repo.findBookByIsbn('9789630799999');
+    expect(hu?.originalTitle).toBe('Pride and Prejudice');
   });
 
   it('hibát jelez érvénytelen rating oszlopérték esetén', async () => {

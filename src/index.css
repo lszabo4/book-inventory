@@ -764,6 +764,11 @@ body,
   color: #15803d;
 }
 
+.status-read_other_edition {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
 .empty-state {
   padding: 28px 20px;
   text-align: center;
@@ -1028,7 +1033,7 @@ body,
 
 .segmented-control {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 6px;
 }
 

@@ -53,6 +53,7 @@ export function LibraryPage({
   const [statusFilter, setStatusFilter] = useState<ReadingStatus | 'all'>('all');
   const [selectedAuthor, setSelectedAuthor] = useState<AuthorRecord | null>(null);
   const [selectedPublisher, setSelectedPublisher] = useState<string | null>(null);
+  const [selectedOriginalTitle, setSelectedOriginalTitle] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<BookSortOption>(defaultSort);
 
   useEffect(() => {
@@ -157,6 +158,7 @@ export function LibraryPage({
           status: statusFilter,
           authorId: selectedAuthor?.id,
           publisher: selectedPublisher ?? undefined,
+          originalTitle: selectedOriginalTitle ?? undefined,
           sortBy,
         }),
         bookRepository.getLibraryStats(),
@@ -166,11 +168,11 @@ export function LibraryPage({
     } finally {
       setLoading(false);
     }
-  }, [query, statusFilter, selectedAuthor, selectedPublisher, sortBy]);
+  }, [query, statusFilter, selectedAuthor, selectedPublisher, selectedOriginalTitle, sortBy]);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [query, statusFilter, selectedAuthor, selectedPublisher, sortBy]);
+  }, [query, statusFilter, selectedAuthor, selectedPublisher, selectedOriginalTitle, sortBy]);
 
   useEffect(() => {
     void loadData();
@@ -180,7 +182,8 @@ export function LibraryPage({
     query.trim().length > 0 ||
     statusFilter !== 'all' ||
     selectedAuthor !== null ||
-    selectedPublisher !== null;
+    selectedPublisher !== null ||
+    selectedOriginalTitle !== null;
 
   const visibleBooks = books.slice(0, visibleCount);
   const remainingCount = Math.max(0, books.length - visibleCount);
@@ -253,7 +256,7 @@ export function LibraryPage({
           ))}
         </div>
 
-        {(selectedAuthor || selectedPublisher) && (
+        {(selectedAuthor || selectedPublisher || selectedOriginalTitle) && (
           <div className="active-filters-stack">
             {selectedAuthor && (
               <div className="active-author-bar">
@@ -278,6 +281,20 @@ export function LibraryPage({
                   type="button"
                   className="btn btn-ghost btn-sm"
                   onClick={() => setSelectedPublisher(null)}
+                >
+                  Törlés ×
+                </button>
+              </div>
+            )}
+            {selectedOriginalTitle && (
+              <div className="active-author-bar">
+                <span>
+                  Eredeti cím: <strong>{selectedOriginalTitle}</strong>
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => setSelectedOriginalTitle(null)}
                 >
                   Törlés ×
                 </button>
@@ -328,6 +345,7 @@ export function LibraryPage({
                       setStatusFilter('all');
                       setSelectedAuthor(null);
                       setSelectedPublisher(null);
+                      setSelectedOriginalTitle(null);
                     }}
                   >
                     Szűrők törlése
@@ -428,6 +446,19 @@ export function LibraryPage({
                           <div className="book-meta">
                             {book.rating !== undefined && book.rating > 0 && (
                               <StarRatingDisplay rating={book.rating} />
+                            )}
+                            {book.originalTitle && (
+                              <button
+                                type="button"
+                                className="meta-pill meta-pill-btn"
+                                title="Azonos eredeti című kiadások szűrése"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedOriginalTitle(book.originalTitle!);
+                                }}
+                              >
+                                Eredeti: {book.originalTitle}
+                              </button>
                             )}
                             {book.publisher && (
                               <button

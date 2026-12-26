@@ -165,6 +165,7 @@ export function createBookRepository(database: BookInventoryDatabase = db) {
     }
 
     const isbn = normalizeIsbn(input.isbn);
+    const originalTitle = input.originalTitle?.replace(/\s+/g, ' ').trim() || undefined;
     const publisher = input.publisher?.replace(/\s+/g, ' ').trim() || undefined;
     const publishedYear = normalizePublishedYear(input.publishedYear);
     const acquiredAt = normalizeOptionalFlexibleDate(input.acquiredAt);
@@ -198,6 +199,7 @@ export function createBookRepository(database: BookInventoryDatabase = db) {
           ...(isbn ? { isbn } : {}),
           title,
           titleNormalized: normalizeText(title),
+          ...(originalTitle ? { originalTitle } : {}),
           ...(publisher ? { publisher } : {}),
           ...(publishedYear !== undefined ? { publishedYear } : {}),
           ...(acquiredAt ? { acquiredAt } : {}),
@@ -239,6 +241,7 @@ export function createBookRepository(database: BookInventoryDatabase = db) {
     }
 
     const isbn = normalizeIsbn(input.isbn);
+    const originalTitle = input.originalTitle?.replace(/\s+/g, ' ').trim() || undefined;
     const publisher = input.publisher?.replace(/\s+/g, ' ').trim() || undefined;
     const publishedYear = normalizePublishedYear(input.publishedYear);
     const acquiredAt = normalizeOptionalFlexibleDate(input.acquiredAt);
@@ -276,6 +279,7 @@ export function createBookRepository(database: BookInventoryDatabase = db) {
           ...(isbn ? { isbn } : {}),
           title,
           titleNormalized: normalizeText(title),
+          ...(originalTitle ? { originalTitle } : {}),
           ...(publisher ? { publisher } : {}),
           ...(publishedYear !== undefined ? { publishedYear } : {}),
           ...(acquiredAt ? { acquiredAt } : {}),
@@ -464,25 +468,39 @@ export function createBookRepository(database: BookInventoryDatabase = db) {
         )
       : hydrated;
 
+    const workTitleNorm = filter.originalTitle ? normalizeText(filter.originalTitle) : '';
+    const workFiltered = workTitleNorm
+      ? publisherFiltered.filter(
+          (book) =>
+            book.titleNormalized === workTitleNorm ||
+            (book.originalTitle !== undefined &&
+              normalizeText(book.originalTitle) === workTitleNorm),
+        )
+      : publisherFiltered;
+
     const rawQuery = filter.query?.trim() ?? '';
     const queryNorm = normalizeText(rawQuery);
     const queryIsbn = normalizeIsbn(rawQuery);
 
     const filtered = queryNorm
-      ? publisherFiltered.filter((book) => {
+      ? workFiltered.filter((book) => {
           if (book.titleNormalized.includes(queryNorm)) return true;
+          if (book.originalTitle && normalizeText(book.originalTitle).includes(queryNorm)) {
+            return true;
+          }
           if (book.authors.some((a) => a.nameNormalized.includes(queryNorm))) return true;
           if (book.publisher && normalizeText(book.publisher).includes(queryNorm)) return true;
           if (queryIsbn && book.isbn && book.isbn.includes(queryIsbn)) return true;
           return false;
         })
-      : publisherFiltered;
+      : workFiltered;
 
     const sortBy = filter.sortBy ?? 'updated_desc';
     const statusPriority: Record<ReadingStatus, number> = {
       reading: 0,
       read: 1,
-      unread: 2,
+      read_other_edition: 2,
+      unread: 3,
     };
 
     const compareOptionalDateDesc = (aDate?: string, bDate?: string): number => {
@@ -565,6 +583,7 @@ export function createBookRepository(database: BookInventoryDatabase = db) {
       unread: 0,
       reading: 0,
       read: 0,
+      read_other_edition: 0,
     };
 
     for (const book of books) {

@@ -16,6 +16,7 @@ export const UTF8_BOM = '\uFEFF';
 export const CSV_HEADERS = [
   'isbn',
   'title',
+  'originalTitle',
   'authors',
   'publisher',
   'publishedYear',
@@ -128,6 +129,14 @@ function parseStatus(raw: string): ReadingStatus | null {
   if (!normalized || normalized === 'unread' || normalized === 'olvasatlan') return 'unread';
   if (normalized === 'reading' || normalized === 'olvasom') return 'reading';
   if (normalized === 'read' || normalized === 'elolvastam') return 'read';
+  if (
+    normalized === 'read_other_edition' ||
+    normalized === 'mas kiadasban' ||
+    normalized === 'mas kiadasban olvastam' ||
+    normalized === 'mas kiadasban olvasva'
+  ) {
+    return 'read_other_edition';
+  }
   return null;
 }
 
@@ -148,6 +157,7 @@ export function serializeBooksToCsv(books: BookWithDetails[]): string {
     const row = [
       book.isbn ?? '',
       book.title,
+      book.originalTitle ?? '',
       authors,
       book.publisher ?? '',
       book.publishedYear !== undefined ? String(book.publishedYear) : '',
@@ -309,6 +319,7 @@ export async function previewCsvImport(
       continue;
     }
 
+    const originalTitle = getCell(row, 'originalTitle') || undefined;
     const publisher = getCell(row, 'publisher') || undefined;
     const rawPublishedYear = getCell(row, 'publishedYear');
     let publishedYear: number | undefined;
@@ -374,6 +385,7 @@ export async function previewCsvImport(
       input: {
         isbn,
         title,
+        originalTitle,
         authors,
         publisher,
         publishedYear,
@@ -456,6 +468,7 @@ export async function importCsvIntoLibrary(
 
     await repo.updateBook(current.id, {
       ...row.input,
+      originalTitle: row.input.originalTitle ?? current.originalTitle,
       publisher: row.input.publisher ?? current.publisher,
       publishedYear: row.input.publishedYear ?? current.publishedYear,
       acquiredAt: row.input.acquiredAt ?? current.acquiredAt,

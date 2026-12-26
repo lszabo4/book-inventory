@@ -48,7 +48,12 @@ describe('BookRepository (IndexedDB 3NF)', () => {
     expect(stats.bookCount).toBe(3);
     expect(stats.authorCount).toBe(3);
     expect(stats.readingLogCount).toBe(2);
-    expect(stats.byStatus).toEqual({ unread: 1, reading: 1, read: 1 });
+    expect(stats.byStatus).toEqual({
+      unread: 1,
+      reading: 1,
+      read: 1,
+      read_other_edition: 0,
+    });
   });
 
   it('megakadályozza az azonos ISBN felvételét, de engedi a több ISBN nélküli könyvet', async () => {
@@ -329,5 +334,39 @@ describe('BookRepository (IndexedDB 3NF)', () => {
       'Alapítvány',
       'Bál',
     ]);
+  });
+
+  it('támogatja a read_other_edition állapotot és az eredeti cím alapú szűrést/keresést', async () => {
+    await repo.createBook({
+      title: 'Pride and Prejudice',
+      authors: ['Jane Austen'],
+      status: 'read_other_edition',
+    });
+    await repo.createBook({
+      title: 'Büszkeség és balítélet',
+      originalTitle: 'Pride and Prejudice',
+      authors: ['Jane Austen'],
+      status: 'read',
+    });
+    await repo.createBook({
+      title: 'Emma',
+      authors: ['Jane Austen'],
+      status: 'unread',
+    });
+
+    const stats = await repo.getLibraryStats();
+    expect(stats.bookCount).toBe(3);
+    expect(stats.byStatus.read).toBe(1);
+    expect(stats.byStatus.unread).toBe(1);
+    expect(stats.byStatus.read_other_edition).toBe(1);
+
+    const byOriginal = await repo.searchBooks({ originalTitle: 'Pride and Prejudice' });
+    expect(byOriginal.map((b) => b.title).sort()).toEqual([
+      'Büszkeség és balítélet',
+      'Pride and Prejudice',
+    ]);
+
+    const byQuery = await repo.searchBooks({ query: 'prejudice' });
+    expect(byQuery).toHaveLength(2);
   });
 });
