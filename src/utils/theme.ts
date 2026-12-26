@@ -1,3 +1,5 @@
+import { applyAppIconTheme } from './appIcon';
+
 export type SpecialThemeId = 'the-cure' | 'pride-prejudice';
 
 export interface ThemeSettings {
@@ -6,21 +8,29 @@ export interface ThemeSettings {
   specialTheme?: SpecialThemeId;
 }
 
+export interface ThemePreset {
+  id: string;
+  name: string;
+  theme: ThemeSettings;
+}
+
 export const DEFAULT_THEME: ThemeSettings = {
   primaryColor: '#1e3a5f',
   accentColor: '#38bdf8',
 };
 
-export const THEME_PRESETS: Array<{ name: string; theme: ThemeSettings }> = [
-  { name: 'Tengerkék', theme: { primaryColor: '#1e3a5f', accentColor: '#38bdf8' } },
-  { name: 'Erdőzöld', theme: { primaryColor: '#14532d', accentColor: '#4ade80' } },
-  { name: 'Bordó', theme: { primaryColor: '#7f1d1d', accentColor: '#fbbf24' } },
-  { name: 'Borostyán', theme: { primaryColor: '#f59e0b', accentColor: '#1e3a5f' } },
+export const THEME_PRESETS: ThemePreset[] = [
+  { id: 'tengerkek', name: 'Tengerkék', theme: { primaryColor: '#1e3a5f', accentColor: '#38bdf8' } },
+  { id: 'erdozold', name: 'Erdőzöld', theme: { primaryColor: '#14532d', accentColor: '#4ade80' } },
+  { id: 'bordo', name: 'Bordó', theme: { primaryColor: '#7f1d1d', accentColor: '#fbbf24' } },
+  { id: 'borostyan', name: 'Borostyán', theme: { primaryColor: '#f59e0b', accentColor: '#1e3a5f' } },
   {
+    id: 'the-cure',
     name: 'TC',
     theme: { primaryColor: '#18181b', accentColor: '#e11d48', specialTheme: 'the-cure' },
   },
   {
+    id: 'pride-prejudice',
     name: 'P&P',
     theme: {
       primaryColor: '#3f5a46',
@@ -84,7 +94,11 @@ export function getContrastTextColor(hex: string): '#ffffff' | '#0f172a' {
   return contrastWithWhite >= contrastWithDark ? '#ffffff' : '#0f172a';
 }
 
-function mixHex(hex: string, target: { r: number; g: number; b: number }, ratio: number): string {
+export function mixHex(
+  hex: string,
+  target: { r: number; g: number; b: number },
+  ratio: number,
+): string {
   const { r, g, b } = hexToRgb(hex);
   return rgbToHex(
     r + (target.r - r) * ratio,
@@ -133,4 +147,6 @@ export function applyThemeColors(theme: ThemeSettings): void {
   if (metaTheme) {
     metaTheme.setAttribute('content', primary);
   }
+
+  applyAppIconTheme(primary);
 }

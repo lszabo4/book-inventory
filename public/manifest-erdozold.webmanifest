@@ -1,0 +1,26 @@
+{
+  "name": "Könyvtáram – Saját könyvnyilvántartó",
+  "short_name": "Könyvtáram",
+  "description": "Offline-first saját könyvnyilvántartó és ISBN kereső PWA",
+  "lang": "hu",
+  "theme_color": "#14532d",
+  "background_color": "#f8fafc",
+  "display": "standalone",
+  "orientation": "portrait",
+  "start_url": "./",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "icons/themes/erdozold-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/themes/erdozold-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
