@@ -1395,6 +1395,17 @@ body,
   background: rgba(15, 23, 42, 0.92);
 }
 
+.scanner-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scanner-sound-btn {
+  min-width: 38px;
+  padding: 6px 9px;
+}
+
 .scanner-engine {
   font-size: 0.78rem;
   color: #94a3b8;

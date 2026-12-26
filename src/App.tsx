@@ -23,6 +23,7 @@ import {
   exportLibraryToCsv,
 } from './services/csv';
 import type { BookSortOption } from './types/book';
+import { unlockScannerAudio } from './utils/scannerAudio';
 import type { ThemeSettings } from './utils/theme';
 
 type ViewState =
@@ -128,7 +129,10 @@ export function App() {
               setView({ name: 'book-form', initialIsbn: prefillIsbn })
             }
             onEditBook={(bookId) => setView({ name: 'book-form', bookId })}
-            onOpenScanner={() => setScanner({ open: true, mode: 'search' })}
+            onOpenScanner={() => {
+              unlockScannerAudio();
+              setScanner({ open: true, mode: 'search' });
+            }}
           />
         )}
 
@@ -145,9 +149,10 @@ export function App() {
             onOpenExistingBook={(existingId) =>
               setView({ name: 'book-form', bookId: existingId })
             }
-            onOpenScannerForForm={(onDetected) =>
-              setScanner({ open: true, mode: 'pick', onDetected })
-            }
+            onOpenScannerForForm={(onDetected) => {
+              unlockScannerAudio();
+              setScanner({ open: true, mode: 'pick', onDetected });
+            }}
           />
         )}
 

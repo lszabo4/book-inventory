@@ -12,6 +12,7 @@ const LIBRARY_TITLE_STORAGE_KEY = 'book-inventory:library-title';
 const THEME_STORAGE_KEY = 'book-inventory:theme';
 const DEFAULT_SORT_STORAGE_KEY = 'book-inventory:default-sort';
 const BIRTHDAY_STORAGE_KEY = 'book-inventory:birthday';
+const SCANNER_SOUND_STORAGE_KEY = 'book-inventory:scanner-sound';
 
 export const MAX_LIBRARY_TITLE_LENGTH = 40;
 export const FALLBACK_SORT_OPTION: BookSortOption = 'updated_desc';
@@ -155,4 +156,25 @@ export function setBirthday(value: string): string {
     }
   }
   return trimmed;
+}
+
+export function getScannerSoundEnabled(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    const raw = window.localStorage.getItem(SCANNER_SOUND_STORAGE_KEY);
+    return raw === null ? true : raw === 'true';
+  } catch {
+    return true;
+  }
+}
+
+export function setScannerSoundEnabled(enabled: boolean): boolean {
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(SCANNER_SOUND_STORAGE_KEY, String(enabled));
+    } catch {
+      // ignore
+    }
+  }
+  return enabled;
 }

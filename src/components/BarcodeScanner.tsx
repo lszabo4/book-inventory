@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { bookRepository } from '../db/repository';
+import { getScannerSoundEnabled, setScannerSoundEnabled } from '../db/settings';
 import type { BookWithDetails } from '../types/book';
 import { isValidIsbn, normalizeIsbn } from '../utils/normalize';
+import { playScanBeep, unlockScannerAudio } from '../utils/scannerAudio';
 import { STATUS_LABELS } from '../utils/status';
 
 interface BarcodeDetectorLike {
@@ -68,6 +70,21 @@ export function BarcodeScanner(props: BarcodeScannerProps) {
   const [searchResult, setSearchResult] = useState<SearchScanResult | null>(null);
   const [batchFeedback, setBatchFeedback] = useState<BatchFeedback | null>(null);
   const [scanAttempt, setScanAttempt] = useState(0);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => getScannerSoundEnabled());
+  const soundEnabledRef = useRef(soundEnabled);
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
+
+  function toggleSound() {
+    const next = setScannerSoundEnabled(!soundEnabled);
+    setSoundEnabled(next);
+    soundEnabledRef.current = next;
+    if (next) {
+      unlockScannerAudio();
+    }
+  }
 
   const stopCamera = useCallback(() => {
     cleanupRef.current?.();
@@ -107,6 +124,9 @@ export function BarcodeScanner(props: BarcodeScannerProps) {
 
         collectedSetRef.current.add(cleaned);
         props.onBatchAdd(cleaned);
+        if (soundEnabledRef.current) {
+          playScanBeep();
+        }
         if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
           navigator.vibrate(50);
         }
@@ -121,6 +141,9 @@ export function BarcodeScanner(props: BarcodeScannerProps) {
       handledRef.current = true;
       stopCamera();
 
+      if (soundEnabledRef.current) {
+        playScanBeep();
+      }
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         navigator.vibrate(60);
       }
@@ -296,6 +319,9 @@ export function BarcodeScanner(props: BarcodeScannerProps) {
   }, [handleRawCode, scanAttempt, searchResult, stopCamera]);
 
   function handleRescan() {
+    if (soundEnabledRef.current) {
+      unlockScannerAudio();
+    }
     setSearchResult(null);
     setScanAttempt((n) => n + 1);
   }
@@ -313,16 +339,60 @@ export function BarcodeScanner(props: BarcodeScannerProps) {
           </strong>
           {engineLabel && <div className="scanner-engine">{engineLabel}</div>}
         </div>
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          onClick={() => {
-            stopCamera();
-            onClose();
-          }}
-        >
-          {mode === 'batch' ? `Kész (${props.collectedIsbns.length})` : 'Bezárás ×'}
-        </button>
+        <div className="scanner-header-actions">
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm scanner-sound-btn"
+            onClick={toggleSound}
+            aria-label={soundEnabled ? 'Csippanás némítása' : 'Csippanás bekapcsolása'}
+            aria-pressed={!soundEnabled}
+            title={soundEnabled ? 'Hang bekapcsolva (kattints a némításhoz)' : 'Némítva (kattints a bekapcsoláshoz)'}
+          >
+            {soundEnabled ? (
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+            ) : (
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+            )}
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => {
+              stopCamera();
+              onClose();
+            }}
+          >
+            {mode === 'batch' ? `Kész (${props.collectedIsbns.length})` : 'Bezárás ×'}
+          </button>
+        </div>
       </div>
 
       {!searchResult ? (

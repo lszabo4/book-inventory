@@ -4,6 +4,7 @@ import { bookRepository, DuplicateIsbnError } from '../db/repository';
 import { lookupBookByIsbn } from '../services/isbnLookup';
 import type { ReadingStatus } from '../types/book';
 import { isValidIsbn, normalizeIsbn } from '../utils/normalize';
+import { unlockScannerAudio } from '../utils/scannerAudio';
 import { ALL_STATUSES, STATUS_LABELS } from '../utils/status';
 
 const BULK_QUEUE_STORAGE_KEY = 'book-inventory:bulk-isbns';
@@ -241,7 +242,10 @@ export function BulkImportPage({ onBack, onLibraryChanged }: BulkImportPageProps
             type="button"
             className="btn btn-primary btn-lg"
             disabled={processing}
-            onClick={() => setScannerOpen(true)}
+            onClick={() => {
+              unlockScannerAudio();
+              setScannerOpen(true);
+            }}
           >
             📷 Folyamatos gyorsszkenner indítása
           </button>
