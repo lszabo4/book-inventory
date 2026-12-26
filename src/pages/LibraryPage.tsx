@@ -427,14 +427,14 @@ export function LibraryPage({
                             <div className="book-original-title">
                               <button
                                 type="button"
-                                className="original-title-link"
+                                className="meta-pill meta-pill-btn"
                                 title="Azonos eredeti című kiadások szűrése"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setSelectedOriginalTitle(book.originalTitle!);
                                 }}
                               >
-                                ({book.originalTitle})
+                                Eredeti: {book.originalTitle}
                               </button>
                             </div>
                           )}
@@ -459,10 +459,13 @@ export function LibraryPage({
                             </div>
                           )}
 
-                          <div className="book-meta">
-                            {book.rating !== undefined && book.rating > 0 && (
+                          {book.rating !== undefined && book.rating > 0 && (
+                            <div className="book-rating-row">
                               <StarRatingDisplay rating={book.rating} />
-                            )}
+                            </div>
+                          )}
+
+                          <div className="book-meta">
                             {book.publisher && (
                               <button
                                 type="button"
