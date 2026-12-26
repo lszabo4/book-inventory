@@ -4,8 +4,10 @@ import {
   cleanAuthorNames,
   isValidHttpUrl,
   isValidPublishedYear,
+  isValidRating,
   isValidReadDate,
   normalizeIsbn,
+  normalizeRating,
   normalizeText,
 } from '../utils/normalize';
 
@@ -19,6 +21,7 @@ export const CSV_HEADERS = [
   'publishedYear',
   'acquiredAt',
   'status',
+  'rating',
   'readDates',
   'infoUrl',
   'coverUrl',
@@ -150,6 +153,7 @@ export function serializeBooksToCsv(books: BookWithDetails[]): string {
       book.publishedYear !== undefined ? String(book.publishedYear) : '',
       book.acquiredAt ?? '',
       book.status,
+      book.rating !== undefined ? String(book.rating) : '',
       readDates,
       book.infoUrl ?? '',
       book.coverUrl ?? '',
@@ -346,6 +350,19 @@ export async function previewCsvImport(
       continue;
     }
 
+    const rawRating = getCell(row, 'rating');
+    let rating: number | undefined;
+    if (rawRating) {
+      if (!isValidRating(rawRating)) {
+        errors.push({
+          rowNumber,
+          message: `Érvénytelen értékelés: "${rawRating}" (0–5 között, 0.5-ös lépésekkel).`,
+        });
+        continue;
+      }
+      rating = normalizeRating(rawRating);
+    }
+
     const notes = getCell(row, 'notes');
     const createdAtRaw = getCell(row, 'createdAt');
     const createdAt =
@@ -364,6 +381,7 @@ export async function previewCsvImport(
         infoUrl: rawInfoUrl || undefined,
         coverUrl: rawCoverUrl || undefined,
         status,
+        rating,
         notes,
         readingLogs: parsedReadLogs,
       },
@@ -443,6 +461,7 @@ export async function importCsvIntoLibrary(
       acquiredAt: row.input.acquiredAt ?? current.acquiredAt,
       infoUrl: row.input.infoUrl ?? current.infoUrl,
       coverUrl: row.input.coverUrl ?? current.coverUrl,
+      rating: row.input.rating ?? current.rating,
       notes: row.input.notes || current.notes,
       readingLogs: [...mergedLogsMap.values()],
     });

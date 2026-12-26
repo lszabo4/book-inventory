@@ -287,4 +287,30 @@ describe('BookRepository (IndexedDB 3NF)', () => {
       'Olvasatlan régi',
     ]);
   });
+
+  it('elmenti, frissíti és 0-val törli a könyv félcsillagos értékelését', async () => {
+    const created = await repo.createBook({
+      title: 'Dűne',
+      authors: ['Frank Herbert'],
+      status: 'read',
+      rating: 4.5,
+    });
+    expect(created.rating).toBe(4.5);
+
+    const updated = await repo.updateBook(created.id, {
+      title: 'Dűne',
+      authors: ['Frank Herbert'],
+      status: 'read',
+      rating: 3.5,
+    });
+    expect(updated.rating).toBe(3.5);
+
+    const cleared = await repo.updateBook(created.id, {
+      title: 'Dűne',
+      authors: ['Frank Herbert'],
+      status: 'read',
+      rating: 0,
+    });
+    expect(cleared.rating).toBeUndefined();
+  });
 });

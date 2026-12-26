@@ -167,3 +167,34 @@ export function normalizeHttpUrl(value?: string | null): string | undefined {
   }
   return trimmed;
 }
+
+function parseRatingNumber(value?: number | string | null): number | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : Number.NaN;
+  }
+  const trimmed = value.trim().replace(',', '.');
+  if (!trimmed) return null;
+  if (!/^\d+(\.\d+)?$/.test(trimmed)) return Number.NaN;
+  return Number(trimmed);
+}
+
+/**
+ * Értékelés validálása: 0 és 5 közötti szám, 0.5-ös lépésekben (0, 0.5, 1, ..., 5).
+ */
+export function isValidRating(value?: number | string | null): boolean {
+  const num = parseRatingNumber(value);
+  if (num === null || Number.isNaN(num)) return false;
+  return num >= 0 && num <= 5 && Math.round(num * 2) === num * 2;
+}
+
+export function normalizeRating(value?: number | string | null): number | undefined {
+  const num = parseRatingNumber(value);
+  if (num === null) return undefined;
+  if (Number.isNaN(num) || num < 0 || num > 5 || Math.round(num * 2) !== num * 2) {
+    throw new Error(
+      `Érvénytelen értékelés: "${String(value)}". 0 és 5 közötti érték adható meg, 0.5-ös lépésekben.`,
+    );
+  }
+  return num === 0 ? undefined : num;
+}

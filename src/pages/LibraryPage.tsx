@@ -3,6 +3,7 @@ import { BookCoverThumb } from '../components/BookCoverThumb';
 import { LibraryBanner } from '../components/LibraryBanner';
 import { SeasonalIcon } from '../components/SeasonalIcon';
 import { getSpecialThemeWhisper } from '../components/SpecialThemeLayer';
+import { StarRatingDisplay } from '../components/StarRating';
 import { bookRepository } from '../db/repository';
 import type {
   AuthorRecord,
@@ -425,6 +426,9 @@ export function LibraryPage({
                           )}
 
                           <div className="book-meta">
+                            {book.rating !== undefined && book.rating > 0 && (
+                              <StarRatingDisplay rating={book.rating} />
+                            )}
                             {book.publisher && (
                               <button
                                 type="button"

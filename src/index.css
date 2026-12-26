@@ -722,6 +722,25 @@ body,
   border-radius: 6px;
 }
 
+.rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #fffbeb;
+  color: #92400e;
+  font-weight: 600;
+}
+
+.rating-pill-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.rating-pill-num {
+  line-height: 1;
+}
+
 .status-badge {
   flex: 0 0 auto;
   font-size: 0.75rem;
@@ -1025,6 +1044,65 @@ body,
   background: var(--primary);
   border-color: var(--primary);
   color: var(--primary-contrast);
+}
+
+.star-rating-input-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.star-rating-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.star-slot {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.star-svg {
+  display: block;
+  pointer-events: none;
+}
+
+.star-hit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.star-hit-left {
+  left: 0;
+}
+
+.star-hit-right {
+  right: 0;
+}
+
+.star-hit:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+
+.star-rating-value {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .reading-log-list {

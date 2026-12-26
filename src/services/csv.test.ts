@@ -47,6 +47,7 @@ describe('CSV Export / Import és round-trip (3NF)', () => {
       infoUrl: 'https://moly.hu/konyvek/szabo-magda-az-ajto',
       coverUrl: 'https://example.com/az-ajto.jpg',
       status: 'read',
+      rating: 4.5,
       notes: 'Kölcsönadva, "óvatosan" kezelni',
       readingLogs: [
         { finishedAt: '2020' },
@@ -97,6 +98,7 @@ describe('CSV Export / Import és round-trip (3NF)', () => {
     expect(ajto?.acquiredAt).toBe('2021-05');
     expect(ajto?.infoUrl).toBe('https://moly.hu/konyvek/szabo-magda-az-ajto');
     expect(ajto?.coverUrl).toBe('https://example.com/az-ajto.jpg');
+    expect(ajto?.rating).toBe(4.5);
     expect(ajto?.notes).toBe('Kölcsönadva, "óvatosan" kezelni');
     expect(ajto?.readingLogs.map((l) => l.finishedAt)).toEqual(['2024-08-12', '2020']);
     expect(ajto?.readingLogs[0].note).toBe('Újraolvasva, még jobb volt');
@@ -142,5 +144,47 @@ describe('CSV Export / Import és round-trip (3NF)', () => {
 
   it('dátumozott export fájlnevet generál', () => {
     expect(buildExportFilename(new Date(2026, 11, 14))).toBe('konyvtar-2026-12-14.csv');
+  });
+
+  it('visszafelé kompatibilisen importálja a régi, rating oszlop nélküli CSV-t és merge esetén megőrzi a meglévő értékelést', async () => {
+    await repo.createBook({
+      isbn: '9789634791234',
+      title: 'Az ajtó',
+      authors: ['Szabó Magda'],
+      status: 'read',
+      rating: 4.5,
+    });
+
+    const legacyCsv = [
+      'isbn,title,authors,publisher,publishedYear,acquiredAt,status,readDates,infoUrl,coverUrl,notes,createdAt',
+      '9789634791234,"Az ajtó","Szabó Magda","Európa",2020,2021,read,"2022",,,"Régi export megjegyzés",2024-01-01T00:00:00.000Z',
+      '9780060853983,"Elveszett próféciák","Terry Pratchett; Neil Gaiman",,,,unread,,,,,',
+    ].join('\n');
+
+    const preview = await previewCsvImport(legacyCsv, repo);
+    expect(preview.errors).toEqual([]);
+    expect(preview.newRows).toHaveLength(1);
+    expect(preview.existingRows).toHaveLength(1);
+
+    const res = await importCsvIntoLibrary(preview, 'merge', repo);
+    expect(res).toEqual({ added: 1, updated: 1, skipped: 0 });
+
+    const ajto = await repo.findBookByIsbn('9789634791234');
+    expect(ajto?.rating).toBe(4.5);
+    expect(ajto?.notes).toBe('Régi export megjegyzés');
+
+    const elveszett = await repo.findBookByIsbn('9780060853983');
+    expect(elveszett?.rating).toBeUndefined();
+  });
+
+  it('hibát jelez érvénytelen rating oszlopérték esetén', async () => {
+    const badCsv = [
+      'isbn,title,authors,status,rating',
+      '9789634791234,"Az ajtó","Szabó Magda",read,4.3',
+    ].join('\n');
+
+    const preview = await previewCsvImport(badCsv, repo);
+    expect(preview.errors).toHaveLength(1);
+    expect(preview.errors[0].message).toContain('Érvénytelen értékelés');
   });
 });

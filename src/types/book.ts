@@ -13,6 +13,8 @@ export interface BookRecord {
   infoUrl?: string;
   coverUrl?: string;
   status: ReadingStatus;
+  /** Értékelés 0.5 és 5 között fél csillagos lépésekben; ha nincs értékelve, undefined. */
+  rating?: number;
   notes: string;
   createdAt: string;
   updatedAt: string;
@@ -59,6 +61,7 @@ export interface BookInput {
   infoUrl?: string;
   coverUrl?: string;
   status: ReadingStatus;
+  rating?: number | string;
   notes?: string;
   readingLogs?: ReadingLogInput[];
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AuthorInput } from '../components/AuthorInput';
+import { StarRatingInput } from '../components/StarRating';
 import { StoreLinksBar } from '../components/StoreLinksBar';
 import { bookRepository, DuplicateIsbnError } from '../db/repository';
 import { lookupBookByIsbn } from '../services/isbnLookup';
@@ -55,6 +56,7 @@ export function BookFormPage({
   const [coverUrl, setCoverUrl] = useState('');
   const [coverPreviewFailed, setCoverPreviewFailed] = useState(false);
   const [status, setStatus] = useState<ReadingStatus>('unread');
+  const [rating, setRating] = useState<number>(0);
   const [notes, setNotes] = useState('');
   const [readingLogs, setReadingLogs] = useState<ReadingLogInput[]>([]);
 
@@ -96,6 +98,7 @@ export function BookFormPage({
       setCoverUrl('');
       setCoverPreviewFailed(false);
       setStatus('unread');
+      setRating(0);
       setNotes('');
       setReadingLogs([]);
       setSuggestReadDatePrompt(false);
@@ -120,6 +123,7 @@ export function BookFormPage({
       setCoverUrl(book.coverUrl ?? '');
       setCoverPreviewFailed(false);
       setStatus(book.status);
+      setRating(book.rating ?? 0);
       setNotes(book.notes);
       setReadingLogs(
         book.readingLogs.map((l) => ({
@@ -282,6 +286,7 @@ export function BookFormPage({
         infoUrl,
         coverUrl,
         status,
+        rating: rating > 0 ? rating : undefined,
         notes,
         readingLogs,
       };
@@ -665,6 +670,11 @@ export function BookFormPage({
               </div>
             </div>
           )}
+
+          <div className="field-group">
+            <span className="field-label">Értékelés (opcionális)</span>
+            <StarRatingInput value={rating} onChange={setRating} />
+          </div>
 
           <div className="field-group">
             <span className="field-label">

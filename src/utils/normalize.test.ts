@@ -5,10 +5,12 @@ import {
   isValidHttpUrl,
   isValidIsbn,
   isValidPublishedYear,
+  isValidRating,
   isValidReadDate,
   normalizeHttpUrl,
   normalizeIsbn,
   normalizePublishedYear,
+  normalizeRating,
   normalizeReadDate,
   normalizeText,
 } from './normalize';
@@ -79,5 +81,24 @@ describe('Kiadás éve és URL validálás', () => {
     expect(isValidHttpUrl('javascript:alert(1)')).toBe(false);
     expect(normalizeHttpUrl('  ')).toBeUndefined();
     expect(() => normalizeHttpUrl('ftp://example.com')).toThrow();
+  });
+
+  it('validálja és normalizálja az értékelést 0–5 között fél csillagos lépésekben', () => {
+    expect(isValidRating(0)).toBe(true);
+    expect(isValidRating(0.5)).toBe(true);
+    expect(isValidRating(3.5)).toBe(true);
+    expect(isValidRating(5)).toBe(true);
+    expect(isValidRating('4,5')).toBe(true);
+    expect(isValidRating(3.3)).toBe(false);
+    expect(isValidRating(-0.5)).toBe(false);
+    expect(isValidRating(5.5)).toBe(false);
+    expect(isValidRating('abc')).toBe(false);
+
+    expect(normalizeRating(0)).toBeUndefined();
+    expect(normalizeRating('')).toBeUndefined();
+    expect(normalizeRating(undefined)).toBeUndefined();
+    expect(normalizeRating('4,5')).toBe(4.5);
+    expect(normalizeRating(2.5)).toBe(2.5);
+    expect(() => normalizeRating(4.2)).toThrow();
   });
 });

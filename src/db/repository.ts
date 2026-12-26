@@ -17,6 +17,7 @@ import {
   normalizeIsbn,
   normalizeOptionalFlexibleDate,
   normalizePublishedYear,
+  normalizeRating,
   normalizeReadDate,
   normalizeText,
 } from '../utils/normalize';
@@ -169,6 +170,7 @@ export function createBookRepository(database: BookInventoryDatabase = db) {
     const acquiredAt = normalizeOptionalFlexibleDate(input.acquiredAt);
     const infoUrl = normalizeHttpUrl(input.infoUrl);
     const coverUrl = normalizeHttpUrl(input.coverUrl);
+    const rating = normalizeRating(input.rating);
     const now = new Date().toISOString();
     const createdAt = timestamps?.createdAt ?? now;
     const updatedAt = timestamps?.updatedAt ?? now;
@@ -202,6 +204,7 @@ export function createBookRepository(database: BookInventoryDatabase = db) {
           ...(infoUrl ? { infoUrl } : {}),
           ...(coverUrl ? { coverUrl } : {}),
           status: input.status,
+          ...(rating !== undefined ? { rating } : {}),
           notes: (input.notes ?? '').trim(),
           createdAt,
           updatedAt,
@@ -241,6 +244,7 @@ export function createBookRepository(database: BookInventoryDatabase = db) {
     const acquiredAt = normalizeOptionalFlexibleDate(input.acquiredAt);
     const infoUrl = normalizeHttpUrl(input.infoUrl);
     const coverUrl = normalizeHttpUrl(input.coverUrl);
+    const rating = normalizeRating(input.rating);
     const now = new Date().toISOString();
 
     const preparedLogs =
@@ -278,6 +282,7 @@ export function createBookRepository(database: BookInventoryDatabase = db) {
           ...(infoUrl ? { infoUrl } : {}),
           ...(coverUrl ? { coverUrl } : {}),
           status: input.status,
+          ...(rating !== undefined ? { rating } : {}),
           notes: (input.notes ?? '').trim(),
           createdAt: existingBook.createdAt,
           updatedAt: now,
